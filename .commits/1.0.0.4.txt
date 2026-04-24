@@ -1,11 +1,11 @@
 Ecoride Website 1.0.0.4 Release Notes
-Release Date: April 28, 2026
+Release Date: April 22, 2026
 =====================================
 
 MAJOR CHANGES
 =============
 
-## [1.0.0.4] - 2026-04-28
+## [1.0.0.4] - 2026-04-22
 
 ### Added
 
