@@ -1,2 +1,2 @@
-export * from './navigation.type';
-export * from './seo.type';
+export * from "./navigation.type";
+export * from "./seo.type";

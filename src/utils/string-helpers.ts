@@ -1,1 +1,2 @@
-export const toSentenceCase = (value: string) => value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+export const toSentenceCase = (value: string) =>
+  value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
