@@ -1,9 +1,15 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
 
-import { appSettings } from '@/config/app-settings';
-import type { SeoProps } from '@/types';
+import { appSettings } from "@/config/app-settings";
+import type { SeoProps } from "@/types";
 
-export const buildMetadata = ({ title, description, canonical, ogImage, keywords }: SeoProps): Metadata => {
+export const buildMetadata = ({
+  title,
+  description,
+  canonical,
+  ogImage,
+  keywords,
+}: SeoProps): Metadata => {
   const resolvedUrl = new URL(canonical, appSettings.siteUrl);
   const imageUrl = new URL(ogImage, appSettings.siteUrl);
 
@@ -17,7 +23,7 @@ export const buildMetadata = ({ title, description, canonical, ogImage, keywords
     openGraph: {
       title,
       description,
-      type: 'website',
+      type: "website",
       url: resolvedUrl,
       siteName: appSettings.siteName,
       images: [
@@ -30,7 +36,7 @@ export const buildMetadata = ({ title, description, canonical, ogImage, keywords
       ],
     },
     twitter: {
-      card: 'summary_large_image',
+      card: "summary_large_image",
       title,
       description,
       images: [imageUrl],

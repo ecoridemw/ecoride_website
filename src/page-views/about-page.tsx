@@ -1,8 +1,8 @@
-import { BaseButton } from '@/components/ui/base-button';
-import { MarketingCard } from '@/components/widgets/marketing-card';
-import { SectionHeading } from '@/components/widgets/section-heading';
-import { aboutOverviewCards, aboutSections } from '@/config/site-content';
-import { PublicLayout } from '@/layouts/public-layout';
+import { BaseButton } from "@/components/ui/base-button";
+import { MarketingCard } from "@/components/widgets/marketing-card";
+import { SectionHeading } from "@/components/widgets/section-heading";
+import { aboutOverviewCards, aboutSections } from "@/config/site-content";
+import { PublicLayout } from "@/layouts/public-layout";
 
 export const AboutPage = () => (
   <PublicLayout pageKey="about">
@@ -32,7 +32,11 @@ export const AboutPage = () => (
     <div className="mx-auto max-w-content-wide space-y-20 px-4 pb-24 md:px-6 lg:px-8">
       {aboutSections.map((section) => (
         <section className="section-anchor" id={section.id} key={section.id}>
-          <SectionHeading eyebrow={section.eyebrow} title={section.title} description={section.description} />
+          <SectionHeading
+            eyebrow={section.eyebrow}
+            title={section.title}
+            description={section.description}
+          />
           <div className="mt-10 grid gap-5 md:grid-cols-3">
             {section.cards.map((card) => (
               <MarketingCard key={`${section.id}-${card.title}`} {...card} />
