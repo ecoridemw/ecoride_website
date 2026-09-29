@@ -209,7 +209,7 @@ export const IndexHeader = ({ pageKey, tone = "brand" }: IndexHeaderProps) => {
         <div className="hidden items-center gap-3 lg:flex">
           {/* login button */}
           <BaseButton
-            href="/login-coming-soon"
+            href={appSettings.loginUrl}
             variant={isLightTone ? "solid-dark" : "solid-light"}
           >
             Login
@@ -373,7 +373,7 @@ export const IndexHeader = ({ pageKey, tone = "brand" }: IndexHeaderProps) => {
               </div>
               <BaseButton
                 className="w-full"
-                href="/login-coming-soon"
+                href={appSettings.loginUrl}
                 variant={isLightTone ? "solid-dark" : "solid-light"}
               >
                 Login
