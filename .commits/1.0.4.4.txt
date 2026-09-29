@@ -1,0 +1,88 @@
+Ecoride Website v1.0.4.4 Release Notes
+Release Date: September 29, 2026
+========================================
+
+MAJOR CHANGES
+=============
+
+## [1.0.4.4] - 2026-09-29
+
+Diff Baseline
+=============
+
+- Previous documented version and Git tag: `1.0.4.3` (commit `a859d2a4be38f26c9ba33f6d4f6e1f31d00fd415`).
+- Working branch: `feature/redesign`.
+- Release scope commands: `git diff 1.0.4.3 -- . ':(exclude).commits/**'`, `git diff 1.0.4.3 --numstat -- . ':(exclude).commits/**'`, `git ls-files --others --exclude-standard -- . ':(exclude).commits/**'`, and `git status --short`.
+- Tracked scope: 8 modified files, 19 insertions, 31 deletions.
+- Untracked runtime scope: 0 untracked files.
+- Effective runtime scope excluding `.commits/**`: 8 files.
+- Version mapping progression: `1.0.4.3` -> `1.0.4.4`.
+- `package.json` and `package-lock.json` synchronized to `1.0.4.4`.
+- No Git tag, commit, push, or production deployment was performed.
+
+Transition from "Coming Soon" Placeholder to Live Web Authentication
+====================================================================
+
+- Centralized the canonical production web authentication URL in `src/config/app-settings.ts`:
+  - Added `loginUrl: "https://app.ecoridemw.com/login"` to `appSettings`.
+  - Ensures a single source of truth for all public-facing navigation links directing riders and drivers to the live web application login portal.
+
+- Updated public navigation header in `src/components/widgets/index-header.tsx`:
+  - Desktop navigation: updated primary Login `BaseButton` link destination from `/login-coming-soon` to `appSettings.loginUrl`.
+  - Mobile drawer navigation: updated full-width Login `BaseButton` link destination from `/login-coming-soon` to `appSettings.loginUrl`.
+  - Users clicking "Login" anywhere on the marketing website are now directly routed to `https://app.ecoridemw.com/login` rather than seeing a placeholder screen.
+
+- Decommissioned static placeholder page in `src/app/login-coming-soon/page.tsx`:
+  - Completely removed the 28-line static placeholder component (`PublicLayout`, `EcorideBackIcon`, "Coming soon", and "Web-based Login feature is in the works" messaging).
+  - Implemented an immediate server-side HTTP redirect via `redirect(appSettings.loginUrl)` from Next.js `next/navigation`.
+  - Guarantees that any legacy external links, browser bookmarks, or cached references to `/login-coming-soon` instantly bounce users to the live authentication portal.
+
+Server-Level Redirection & Sitemap Clean-Up
+===========================================
+
+- Added Next.js server-level redirect in `next.config.ts`:
+  - Configured an asynchronous `redirects()` lifecycle hook returning:
+    ```ts
+    async redirects() {
+      return [
+        {
+          source: '/login-coming-soon',
+          destination: 'https://app.ecoridemw.com/login',
+          permanent: false,
+        },
+      ];
+    },
+    ```
+  - Provides edge and server-level HTTP 307 temporary redirects prior to client-side page rendering, minimizing latency and bandwidth consumption for inbound traffic.
+
+- Optimized search engine indexing in `src/app/sitemap.ts`:
+  - Removed `/login-coming-soon` from the canonical `routes` array.
+  - Ensures search engine crawlers (Googlebot, Bingbot) do not index the retired placeholder route, focusing crawl budget on active marketing and informational pages.
+
+Code Files Touched
+==================
+
+| File | Category | Status | Baseline-relative lines | Responsibility |
+| --- | --- | --- | ---: | --- |
+| `next.config.ts` | Configuration | Modified | `+9/-0` | Add server-level HTTP redirect rule from `/login-coming-soon` to `https://app.ecoridemw.com/login`. |
+| `package.json` | Configuration | Modified | `+1/-1` | Version bump to 1.0.4.4. |
+| `package-lock.json` | Configuration | Modified | `+2/-2` | Synchronize lockfile package version to 1.0.4.4. |
+| `src/app/login-coming-soon/page.tsx` | Route/view | Modified | `+3/-24` | Replace static "Coming soon" placeholder with Next.js `redirect(appSettings.loginUrl)`. |
+| `src/app/sitemap.ts` | SEO/sitemap | Modified | `+0/-1` | Remove `/login-coming-soon` from public search engine sitemap. |
+| `src/components/widgets/index-header.tsx` | UI/widget | Modified | `+2/-2` | Update desktop and mobile drawer Login buttons to point directly to `appSettings.loginUrl`. |
+| `src/config/app-settings.ts` | Configuration | Modified | `+1/-0` | Add canonical `loginUrl` (`https://app.ecoridemw.com/login`) to `appSettings`. |
+| `tsconfig.tsbuildinfo` | Build cache | Modified | `+1/-1` | Incremental TypeScript build cache state. |
+
+Compatibility and Deployment Notes
+==================================
+
+- Node.js runtime and Next.js 16.3.5 App Router compatibility maintained.
+- Outbound link compatibility: `https://app.ecoridemw.com/login` is the verified public web login endpoint.
+- SEO impact: Removing the placeholder page from `sitemap.ts` prevents stale indexation without causing 404s due to the server redirect.
+- No database migrations, environmental variable alterations, or backend API dependencies introduced.
+
+Validation Performed
+====================
+
+- **Passed:** `npm run typecheck` (`tsgo --noEmit`) completed with 0 errors.
+- **Notes-only validation:** Baseline/count reconciliation, relative file links, Markdown table formatting, and preservation checks.

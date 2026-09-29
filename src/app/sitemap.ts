@@ -12,7 +12,6 @@ const routes = [
   "/about/terms",
   "/about/privacy-policy",
   "/ecoride-user/delete-me",
-  "/login-coming-soon",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

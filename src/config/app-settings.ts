@@ -13,6 +13,7 @@ const driverPayoutMethodsVideoUrl =
 export const appSettings = {
   siteName: "Ecoride",
   siteUrl: "https://ecoridemw.com",
+  loginUrl: "https://app.ecoridemw.com/login",
   supportEmail: "support@ecoridemw.com",
   addressLines: [
     "Blantyre City, Victoria Avenue",
