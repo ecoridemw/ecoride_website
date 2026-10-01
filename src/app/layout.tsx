@@ -1,16 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { 
+  // Inter, 
+  Plus_Jakarta_Sans 
+} from "next/font/google";
 import type { Organization, WebSite, WithContext } from "schema-dts";
 
 import { StructuredData } from "@/components/widgets/structured-data";
 import { appSettings } from "@/config/app-settings";
 import "@/styles/main.css";
 
-const inter = Inter({
+const inter = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-pjs",
 });
 
 const organizationSchema: WithContext<Organization> = {
