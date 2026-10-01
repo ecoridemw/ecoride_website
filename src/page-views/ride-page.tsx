@@ -83,7 +83,7 @@ const AutoScrollingGallery = () => {
             width={360}
             height={760}
             className="h-[360px] xl:h-[480px] w-auto object-contain rounded-[8px] shadow-md hover:scale-[1.05] transition-transform duration-300"
-            loading="lazy"
+            loading={i < 2 ? "eager" : "lazy"}
           />
         ))}
       </div>
@@ -97,7 +97,7 @@ export const RidePage = () => {
   return (
     <PublicLayout pageKey="ride">
       <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-24 md:px-6 md:pt-0 lg:px-8 -mt-8 lg:-mt-12">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr,1.1fr] lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           {/* Hero */}
           <div className="text-center lg:text-right">
             {/* <p className="text-[16px] ml-1 font-semibold uppercase tracking-[0.26em] text-white/66">Rider App</p> */}

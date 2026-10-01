@@ -199,7 +199,7 @@ export const PaymentsInfoPage = () => {
           eyebrow="How to add payout methods"
           title="Update where your digital earnings are paid"
         />
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr,0.85fr] lg:items-center">
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div className="surface-card-light overflow-hidden rounded-[var(--radius-card)] p-3">
             {payoutMethodsVideoUrl ? (
               <video

@@ -1,10 +1,10 @@
-@import "./variables.css";
-@import "./typography.css";
-@import "./reset.css";
+@import "tailwindcss";
+@config "../../tailwind.config.ts";
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Keep global defaults below utilities in Tailwind v4's cascade. */
+@import "./variables.css" layer(base);
+@import "./typography.css" layer(base);
+@import "./reset.css" layer(base);
 
 @keyframes gradient-slow {
   0% {

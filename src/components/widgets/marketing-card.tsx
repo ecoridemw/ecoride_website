@@ -51,13 +51,13 @@ export const MarketingCard = ({
       className={`surface-card rounded-[var(--radius-card)] p-4 text-left transition duration-200 md:p-6`}
       style={cardStyle}
     >
-      <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/68">
+      {/* <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/68">
         {eyebrow}
-      </p>
-      <h3 className="mt-1 xl:mt-2 text-base font-semibold text-white xl:text-xl">
+      </p> */}
+      <h3 className="mt-0 xl:mt-0 text-base font-semibold text-white xl:text-xl">
         {title}
       </h3>
-      <p className="mt-1 xl:mt-2 text-xs leading-6 text-white/74 xl:text-sm">
+      <p className="mt-1 xl:mt-2 text-xs leading-6 text-white/80 xl:text-sm">
         {description}
       </p>
       {bullets ? (
@@ -65,7 +65,7 @@ export const MarketingCard = ({
           {bullets.map((bullet) => (
             <li
               key={bullet}
-              className="flex items-start gap-3 text-xs leading-6 text-white/74 xl:text-sm"
+              className="flex items-start gap-3 text-xs leading-6 text-white/80 xl:text-sm"
             >
               <CheckCircleIcon className="h-5 w-5 shrink-0 text-white" />
               <span>{bullet}</span>

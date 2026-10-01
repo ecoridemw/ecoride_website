@@ -169,7 +169,7 @@ export const LegalDocumentView = ({ document, slug }: LegalDocumentProps) => {
   const currentLegalPage = currentLegalPageBySlug[slug];
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,280px),minmax(0,1fr)] lg:items-start">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:items-start">
       <aside className="lg:sticky lg:top-2 lg:max-h-[calc(100vh-8rem)] lg:overflow-hidden">
         <div className="surface-card-light border border-slate-150 rounded-[var(--radius-card)] p-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:overscroll-contain">
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
