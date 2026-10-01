@@ -108,7 +108,7 @@ const supportLinks = [
 export const DeleteMePage = () => (
   <PublicLayout pageKey="account">
     <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-0 md:px-6 md:pt-0 lg:px-8 -mt-8 lg:-mt-12">
-      <div className="grid gap-10 lg:grid-cols-[1.1fr,0.9fr] lg:items-center">
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="text-center lg:text-left">
           <p className="text-[16px] font-semibold uppercase tracking-[0.26em] text-slate-950/80">
             Account Deletion
@@ -349,7 +349,7 @@ export const DeleteMePage = () => (
       className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8"
       id="future-actions"
     >
-      <div className="grid gap-10 lg:grid-cols-[1.08fr,0.92fr] lg:items-start">
+      <div className="grid gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-start">
         <div>
           <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-slate-950/80">
             Manage Deletion Online

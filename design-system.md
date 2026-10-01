@@ -169,7 +169,7 @@ Defined in `tailwind.config.ts`:
 
 ### 5.1 Type Family
 
-The site uses Poppins via `next/font/google` and applies it through the `--font-poppins` CSS variable.
+The site uses Plus Jakarta Sans via `next/font/google` and applies it through the `--font-pjs` CSS variable. Font changes preserve existing spacing, route surfaces, and responsive layout.
 
 Implementation references:
 
@@ -181,7 +181,7 @@ Implementation references:
 
 Defined in `src/styles/typography.css`:
 
-- `html` and `body` use `var(--font-poppins)`.
+- `html` and `body` use `var(--font-pjs)`.
 - `body` uses `letter-spacing: -0.01em`.
 - `h1`, `h2`, `h3`, and `h4` use `letter-spacing: -0.04em`.
 
@@ -467,6 +467,8 @@ Imagery should support clarity, route identity, and credibility. It must not ove
 - SVGs may be used as static public assets where appropriate.
 - Decorative imagery should reinforce the route narrative.
 - Media should always preserve layout stability.
+- Above-fold logos and hero imagery use `loading="eager"`; the main Home and Corporate hero images also use `fetchPriority="high"`. Only the first two screenshots in the Ride and Drive hero galleries load eagerly. Lower-page galleries and footer images remain lazy.
+- The Home hero starts in its final layout, without a timer that hides the image or shifts the headline after first paint. Image dimensions must match the source aspect ratio.
 
 ### 10.3 Current illustration direction
 

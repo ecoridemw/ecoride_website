@@ -13,9 +13,9 @@ Diff Baseline
 - Previous documented version and Git tag: `1.0.4.4` (commit `2c255f103f6bd40e2069f96093fc7048fe4e3a52`).
 - Working branch: `feature/redesign`.
 - Release scope commands: `git diff 1.0.4.4 -- . ':(exclude).commits/**'`, `git diff 1.0.4.4 --numstat -- . ':(exclude).commits/**'`, `git ls-files --others --exclude-standard -- . ':(exclude).commits/**'`, and `git status --short`.
-- Tracked scope: 7 modified files, 692 insertions, 63 deletions.
+- Tracked scope: 8 modified files, 692 insertions, 64 deletions.
 - Untracked runtime scope: 0 untracked files.
-- Effective runtime scope excluding `.commits/**`: 7 files.
+- Effective runtime scope excluding `.commits/**`: 8 files.
 - Version mapping progression: `1.0.4.4` -> `1.0.4.5`.
 - `package.json` and `package-lock.json` synchronized to `1.0.4.5`.
 - No Git tag, commit, push, or production deployment was performed.
@@ -43,27 +43,33 @@ Typography Migration: Plus Jakarta Sans Integration
       - Replaced `['var(--font-inter)', 'sans-serif']` with `['var(--font-pjs)', 'sans-serif']`.
       - Maps Tailwind's default `font-sans` utility class directly to the `--font-pjs` CSS variable.
 
-PostCSS & Dependency Tooling Updates
-====================================
+PostCSS & Tailwind CSS v4 Engine Configuration
+==============================================
 
-- PostCSS Plugin Package Addition (`package.json` & `package-lock.json`):
+- PostCSS Plugin Migration (`postcss.config.js`):
+  - Resolved Turbopack build failure on CSS compilation (`Error: It looks like you're trying to use tailwindcss directly as a PostCSS plugin...`).
+  - Updated `postcss.config.js` plugins configuration from legacy `tailwindcss: {}` and `autoprefixer: {}` to dedicated `@tailwindcss/postcss: {}`.
+  - Under Tailwind CSS v4, vendor prefixing is natively managed by the embedded Lightning CSS engine within `@tailwindcss/postcss`, eliminating the standalone `autoprefixer` dependency requirement while restoring complete CSS compilation compatibility.
+
+- PostCSS Package Addition & Dependencies (`package.json` & `package-lock.json`):
   - Added `@tailwindcss/postcss` (`^4.3.3`) to `devDependencies`.
   - Upgraded Next.js patch dependencies in `package-lock.json` from `16.3.5` to `16.3.8` (including `@next/env` and native platform SWC binaries `@next/swc-*`).
-  - Resolved transitive dependencies required by the Tailwind v4 PostCSS compilation architecture, including `lightningcss` (with platform binaries for macOS, Linux, and Windows), `magic-string`, `tapable`, and `@jridgewell/sourcemap-codec`.
+  - Resolved transitive dependencies required by the Tailwind v4 PostCSS compilation architecture, including `lightningcss` (with platform native binaries for macOS, Linux, and Windows), `magic-string`, `tapable`, and `@jridgewell/sourcemap-codec`.
 
 - Ambient Type Definitions Synchronization (`next-env.d.ts`):
-  - Updated Next.js ambient compiler references to match Next.js 16.3.8 development route manifest paths:
-    - Added `/// <reference types="next" />` and `/// <reference types="next/image-types/global" />`.
-    - Pointed route and parameter type references to `./.next/dev/types/routes.d.ts` and `./.next/dev/types/root-params.d.ts`.
+  - Updated Next.js ambient compiler references to match Next.js 16.3.8 production route manifest paths:
+    - Retained `/// <reference types="next" />`, `/// <reference types="next/image-types/global" />`, and `import "./.next/types/routes.d.ts";`.
+    - Added `import "./.next/types/root-params.d.ts";`.
 
 Code Files Touched
 ==================
 
 | File | Category | Status | Baseline-relative lines | Responsibility |
 | --- | --- | --- | ---: | --- |
-| `next-env.d.ts` | Ambient types | Modified | `+2/-1` | Synchronize Next.js compiler ambient route and param types (`.next/dev/types/*`). |
+| `next-env.d.ts` | Ambient types | Modified | `+1/-0` | Synchronize Next.js compiler ambient route and param types (`.next/types/*`). |
 | `package.json` | Configuration | Modified | `+2/-1` | Version bump to 1.0.4.5; add `@tailwindcss/postcss` dev dependency. |
 | `package-lock.json` | Configuration | Modified | `+678/-54` | Synchronize lockfile package version to 1.0.4.5; resolve `@tailwindcss/postcss` and Next.js 16.3.8. |
+| `postcss.config.js` | Configuration | Modified | `+1/-2` | Replace legacy `tailwindcss` and `autoprefixer` plugins with `@tailwindcss/postcss`. |
 | `src/app/layout.tsx` | App layout | Modified | `+6/-3` | Import and instantiate `Plus_Jakarta_Sans` font loader; expose `--font-pjs` CSS variable. |
 | `src/styles/typography.css` | Styling | Modified | `+2/-2` | Map `html` and `body` `font-family` to `var(--font-pjs), sans-serif`. |
 | `tailwind.config.ts` | Configuration | Modified | `+1/-1` | Update `theme.extend.fontFamily.sans` to use `var(--font-pjs)`. |
@@ -75,15 +81,15 @@ Compatibility and Deployment Notes
 - Font Assets & Performance:
   - Font files for `Plus Jakarta Sans` are fetched and self-hosted at build time via Next.js Google Fonts optimization (`next/font/google`), avoiding runtime third-party requests to Google servers and eliminating render-blocking network hops.
   - Variable weights (400 through 800) maintain visual parity with existing heading and body styling while adhering to the typography design system.
-- Tooling and Build Considerations:
-  - **PostCSS Configuration Pending**: `@tailwindcss/postcss` is installed in `package.json`, but `postcss.config.js` currently references legacy `tailwindcss: {}` instead of `@tailwindcss/postcss: {}`. Production build (`next build`) with Turbopack requires updating `postcss.config.js` to complete CSS evaluation.
+- Build & Runtime Verification:
+  - **PostCSS Evaluation Verified**: With `postcss.config.js` configured with `@tailwindcss/postcss: {}`, Next.js 16.3.8 Turbopack successfully evaluates all stylesheets (`src/styles/main.css`, `variables.css`, `typography.css`, `reset.css`) and compiles production static pages.
   - **ESLint 10 Serialization**: Known circular reference serialization issue persists between ESLint 10.10.0 and `eslint-config-next` during `npm run lint`.
 - No database migrations, DNS changes, or backend API dependencies are introduced.
 
 Validation Performed
 ====================
 
+- **Passed:** `npm run build` (`next build` with Turbopack) compiled cleanly in 1834ms, generating all 16 routes (14 static HTML pages + 2 dynamic server routes `ƒ /download` and `ƒ /driver-download`) with 0 errors.
 - **Passed:** `npm run typecheck` (`tsgo --noEmit`) completed with 0 errors across all TypeScript source files.
 - **Observed:** `npm run lint` flagged known circular structure serialization error with ESLint 10.10.0 and `eslint-config-next`.
-- **Observed:** `npm run build` completed configuration analysis in 1592ms, flagged static analysis warning on `readFile` in `src/lib/legal-documents.ts`, and reported requirement to update `postcss.config.js` plugin definition for `@tailwindcss/postcss`.
 - **Notes-only validation:** Baseline/count reconciliation, relative file links, Markdown table formatting, and diff integrity checks.

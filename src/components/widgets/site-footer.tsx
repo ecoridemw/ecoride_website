@@ -24,7 +24,7 @@ export const SiteFooter = ({ tone = "brand" }: SiteFooterProps) => {
         isLightTone ? "border-none bg-white/60" : "border-none bg-slate-950/20",
       )}
     >
-      <div className="mx-auto grid max-w-content-wide gap-8 px-4 sm:grid-cols-2 md:px-6 lg:grid-cols-[1.1fr,0.9fr,0.8fr,0.8fr] lg:px-8">
+      <div className="mx-auto grid max-w-content-wide gap-8 px-4 sm:grid-cols-2 md:px-6 lg:grid-cols-[1.1fr_0.9fr_0.8fr_0.8fr] lg:px-8">
         <div>
           {/* <p className={cn('text-xl font-semibold tracking-[-0.06em] md:text-2xl', isLightTone ? 'text-slate-950' : 'text-white')}>ecoride</p> */}
           <Link

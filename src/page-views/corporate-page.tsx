@@ -10,7 +10,7 @@ import { PublicLayout } from "@/layouts/public-layout";
 export const CorporatePage = () => (
   <PublicLayout pageKey="corporate">
     <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-0 md:px-6 md:pt-0 lg:px-8 -mt-8 lg:-mt-12">
-      <div className="grid gap-10 lg:grid-cols-[0.9fr,1.1fr] lg:items-center">
+      <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div className="text-center lg:text-left">
           {/* <p className="text-[16px] ml-1 font-semibold uppercase tracking-[0.26em] text-white/66">ecoride Corporate</p> */}
           <h1 className="text-2xl lg:text-5xl mt-6 max-w-4xl font-semibold leading-[0.96] text-white lg:max-w-5xl">
@@ -37,7 +37,8 @@ export const CorporatePage = () => (
           <Image
             alt="Illustration of Ecoride corporate mobility planning"
             height={640}
-            priority
+            loading="eager"
+            fetchPriority="high"
             src="/corporate-hero.svg"
             width={640}
           />
@@ -74,7 +75,7 @@ export const CorporatePage = () => (
     </section>
 
     <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8 my-24">
-      <div className="surface-card rounded-[var(--radius-card)] grid gap-6 p-6 md:grid-cols-[1fr,auto] md:items-center md:p-6">
+      <div className="surface-card rounded-[var(--radius-card)] grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-6">
         <div>
           <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-white/68">
             Corporate support

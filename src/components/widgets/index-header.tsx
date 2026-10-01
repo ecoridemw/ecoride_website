@@ -73,11 +73,11 @@ export const IndexHeader = ({ pageKey, tone = "brand" }: IndexHeaderProps) => {
           href="/"
         >
           {pageKey === "home" ? (
-            <SiteTitleIconRound />
+            <SiteTitleIconRound loading="eager" />
           ) : isLightTone ? (
-            <SiteTitleIconDark />
+            <SiteTitleIconDark loading="eager" />
           ) : (
-            <SiteTitleIcon />
+            <SiteTitleIcon loading="eager" />
           )}
         </Link>
 

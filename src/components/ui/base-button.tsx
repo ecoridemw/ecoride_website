@@ -31,7 +31,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   "solid-light":
     "bg-white text-black hover:bg-white/90 focus-visible:outline-white",
   "ghost-light":
-    "bg-white/12 text-white hover:bg-white/18 focus-visible:outline-white underline decoration-[1.5px] underline-offset-[3px]",
+    "border border-white/18 bg-white/12 text-white hover:bg-white/18 focus-visible:outline-white underline decoration-[1.5px] underline-offset-[3px]",
   "ghost-outline":
     "border border-white/30 bg-transparent text-white hover:bg-white/10 focus-visible:outline-white",
   "solid-dark":
@@ -39,7 +39,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   "solid-green":
     "bg-[#2c9c8e] text-white hover:bg-[#2c9c8e]/90 focus-visible:outline-[#2c9c8e]",
   "ghost-dark":
-    "bg-slate-900/6 text-slate-900 hover:bg-slate-900/10 focus-visible:outline-slate-900 underline decoration-[1.5px] underline-offset-[3px]",
+    "border border-slate-900/12 bg-slate-900/3 text-slate-900 hover:bg-slate-900/10 focus-visible:outline-slate-900 underline decoration-[1.5px] underline-offset-[3px]",
   "ghost-outline-dark":
     "border border-slate-900/14 bg-transparent text-slate-900 hover:bg-slate-900/5 focus-visible:outline-slate-900",
 };
