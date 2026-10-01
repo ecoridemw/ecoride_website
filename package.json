@@ -1,6 +1,6 @@
 {
   "name": "ecoride-website",
-  "version": "1.0.4.4",
+  "version": "1.0.4.5",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -27,6 +27,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/node": "^22.20.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
