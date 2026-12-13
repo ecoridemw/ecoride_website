@@ -1,247 +1,53 @@
-"use client";
-
 import Image from "next/image";
-import { useEffect, useRef } from "react";
-import { BaseButton } from "@/components/ui/base-button";
-import { ArrowRightIcon, SiteTitleIconDark } from "@/icons";
+import Link from "next/link";
+import { RideStories } from "@/components/widgets/ride-stories";
+import { corporateStory, driverStory } from "@/config/stories";
+import { ArrowRightIcon } from "@/icons";
 import { PublicLayout } from "@/layouts/public-layout";
-import { MarketingCard } from "@/components/widgets/marketing-card";
-import { MapOffice } from "@/components/widgets/map-office";
-import { SectionHeading } from "@/components/widgets/section-heading";
-import { appSettings } from "@/config/app-settings";
-import { homeInfoCards } from "@/config/site-content";
-import { useRiderDownloadUrl } from "@/hooks/use-rider-download-url";
-// import { useDriverDownloadUrl } from '@/hooks/use-driver-download-url';
 
-const AutoScrollingGallery = ({ images }: { images: string[] }) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const track = trackRef.current;
-    if (!container || !track) return;
-
-    let animationFrameId: number;
-    let lastTime = performance.now();
-    let currentX = 0;
-    let direction = 1;
-
-    const duration = 10000 * images.length; // 30 seconds for a full sweep across
-
-    const animate = (time: number) => {
-      const dt = time - lastTime;
-      lastTime = time;
-
-      const maxScroll = Math.max(0, track.scrollWidth - container.offsetWidth);
-
-      if (maxScroll > 0) {
-        const speed = maxScroll / duration;
-        currentX += speed * dt * direction;
-
-        if (currentX >= maxScroll) {
-          currentX = maxScroll;
-          direction = -1;
-        } else if (currentX <= 0) {
-          currentX = 0;
-          direction = 1;
-        }
-
-        track.style.transform = `translateX(${-currentX}px)`;
-      }
-
-      animationFrameId = requestAnimationFrame(animate);
-    };
-
-    animationFrameId = requestAnimationFrame(animate);
-
-    return () => cancelAnimationFrame(animationFrameId);
-  }, [images.length]);
-
-  return (
-    <div
-      ref={containerRef}
-      className="w-full h-full min-h-[290px] overflow-hidden rounded-[var(--radius-card)] bg-slate-900/0 border-none border-slate-900/10 flex items-center"
-    >
-      <div ref={trackRef} className="flex gap-4 px-4 py-4 w-max">
-        {images.map((src, i) => (
-          <Image
-            key={i}
-            src={src}
-            alt={`App Screen ${i + 1}`}
-            width={360}
-            height={760}
-            className="h-[280px] xl:h-[320px] w-auto object-contain rounded-xl shadow-md hover:scale-[1.05] transition-transform duration-300"
-            loading="lazy"
-          />
+export const HomePage = () => (
+  <PublicLayout pageKey="home" tone="light" overlayHeader>
+    <RideStories
+      stories={[
+        {
+          photo: "rider",
+          audience: "rider",
+          title: ["Malawi,", "let’s ride"],
+          text: "Book a ride, choose how to pay and share your trip with the people you trust.",
+        },
+        driverStory,
+        corporateStory,
+      ]}
+    />
+    <section className="story-width py-16 text-slate-950 lg:py-24">
+      <h2 className="story-heading">More with Ecoride</h2>
+      <div className="mt-10 grid gap-6 md:grid-cols-2">
+        {[
+          { href: "/drive", image: "driver", title: "Drive with us" },
+          { href: "/corporate", image: "corporate", title: "Travel for work" },
+        ].map(({ href, image, title }) => (
+          <Link href={href} key={href} className="group">
+            <div className="relative aspect-video overflow-hidden rounded-card">
+              <Image
+                fill
+                unoptimized
+                src={"/journeys/" + image + ".webp"}
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
+                alt=""
+              />
+            </div>
+            <h3 className="mt-4 flex items-center justify-between text-2xl font-bold lg:text-4xl">
+              {title}
+              <ArrowRightIcon className="size-8" />
+            </h3>
+          </Link>
         ))}
       </div>
-    </div>
-  );
-};
-
-export const HomePage = () => {
-  const riderDownloadUrl = useRiderDownloadUrl();
-  // const driverDownloadUrl = useDriverDownloadUrl();
-
-  const driverImages = [
-    // '/home-marketing/processed/01-processed-login-page-phone-otp-page.png',
-    // '/home-marketing/processed/02-processed-login-page-email-pass-page.png',
-    // '/home-marketing/processed/03-processed-home-page.png',
-    "/home-marketing/marketing-driver/marketing_3.png",
-    "/home-marketing/marketing-driver/marketing_4.png",
-    "/home-marketing/marketing-driver/marketing_5.png",
-    "/home-marketing/marketing-driver/marketing_6.png",
-    "/home-marketing/marketing-driver/marketing_7.png",
-    "/home-marketing/marketing-driver/marketing_8.png",
-    "/home-marketing/marketing-driver/marketing_9.png",
-  ];
-
-  // Mocking your processed images array (update counts/filenames as needed)
-  const riderImages = [
-    "/home-marketing/marketing-rider/marketing_page_3.png",
-    "/home-marketing/marketing-rider/marketing_page_4.png",
-    "/home-marketing/marketing-rider/marketing_page_5.png",
-    "/home-marketing/marketing-rider/marketing_page_6.png",
-    "/home-marketing/marketing-rider/marketing_page_7.png",
-    "/home-marketing/marketing-rider/marketing_page_8.png",
-    "/home-marketing/marketing-rider/marketing_page_9.png",
-  ];
-
-  return (
-    <PublicLayout pageKey="home" tone="light">
-      <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-0 md:px-6 md:pt-0 lg:px-8 -mt-8 lg:-mt-12">
-        {/* Hero */}
-        <div className="w-full origin-top lg:origin-left transform -translate-y-[15vh] scale-90 lg:translate-y-0 lg:scale-[0.85] xl:-translate-x-[10%] lg:-translate-x-[15%]">
-          <div className="text-center">
-            <h1 className="text-balance mx-auto mt-0 max-w-5xl text-5xl font-medium leading-[0.92] text-slate-950/95 md:text-7xl lg:text-[3.6rem] xl:text-[5.8rem]">
-              <SiteTitleIconDark
-                loading="eager"
-                className="w-[190px] xl:w-[400px] lg:w-[260px] inline-flex items-center justify-center"
-              />
-              <br />a ride simplified.
-            </h1>
-            <p className="mx-auto mt-4 lg:mt-6 max-w-3xl lg:max-w-xl text-[16px] leading-7 md:leading-10 text-slate-950/85">
-              A local-first ride sharing and car rental platform by Malawians,
-              for Malawians, with support for corporates
-            </p>
-            <div className="mt-4 md:mt-6 lg:mt-6 flex flex-wrap justify-center gap-3 scale-111 lg:translate-y-0 lg:scale-[1.18]">
-              <BaseButton href={riderDownloadUrl} variant="solid-green">
-                Download Rider App
-              </BaseButton>
-              <BaseButton href="/corporate" variant="ghost-dark">
-                Explore Corporate
-              </BaseButton>
-            </div>
-          </div>
-        </div>
-
-        {/* Above-fold preview is visible in the server-rendered layout. */}
-        <a
-          href="#"
-          className="absolute bottom-0 -mt-0 mb-8 left-0 right-0 pb-8 lg:pb-0 lg:left-auto lg:right-8 lg:top-1/2 top-3/5 flex justify-center z-10 lg:-translate-y-1/2"
-        >
-          <Image
-            src="/framed-screenshots/framed-home-page.png"
-            alt="Ecoride App Preview"
-            width={1080}
-            height={1080}
-            loading="eager"
-            fetchPriority="high"
-            sizes="(min-width: 1125px) 450px, (min-width: 1024px) 40vw, 32vh"
-            className="w-auto h-[32vh] lg:h-auto lg:w-[40vw] max-w-[450px] object-contain drop-shadow-2xl hover:scale-[1.03] hover:-translate-y-2 transition-all duration-300"
-          />
-        </a>
-      </section>
-
-      {/* rider app section */}
-      <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8 my-12">
-        <SectionHeading
-          description="Designed and engineered to take you wherever you want to go"
-          eyebrow="The Ecoride rider app"
-          title="Explore the ecoride rider app on both iOS and Android"
-        />
-        <div className="mt-2 xl:mt-8 grid gap-4 xl:gap-2 lg:grid-cols-[1fr_2fr]">
-          {homeInfoCards.length > 0 && (
-            <div className="h-full">
-              <MarketingCard {...homeInfoCards[0]} />
-            </div>
-          )}
-          <AutoScrollingGallery images={riderImages} />
-        </div>
-      </section>
-
-      {/* driver app and program section */}
-      <section className="mx-auto max-w-content-wide px-4 pb-14 md:px-6 lg:px-8 my-12">
-        <SectionHeading
-          description="Your money, your way - we understand, your time matters"
-          eyebrow="Want to earn?"
-          title="Enroll for our driver program and start earning with ecoride"
-          forceAlignment="right"
-        />
-        <div className="mt-2 xl:mt-8 grid gap-4 xl:gap-2 lg:grid-cols-[2fr_1fr]">
-          <AutoScrollingGallery images={driverImages} />
-          {homeInfoCards.length > 1 && (
-            <div className="h-full">
-              <MarketingCard {...homeInfoCards[1]} />
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* above the footer content */}
-      <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-0 lg:px-0 my-20">
-        <div className="grid gap-8 p-0 md:grid-cols-[1.2fr_0.8fr] md:p-10">
-          <div>
-            <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-slate-950/85">
-              Locally made
-            </p>
-            <h2 className="mt-4 text-2xl font-medium text-slate-950/95 md:text-4xl">
-              Built in Malawi for the journeys people already make
-            </h2>
-            {/* <p className="mt-5 max-w-2xl text-sm leading-7 text-slate-950/85 md:text-base md:leading-8"> */}
-            {/* The new website treats Ecoride as a platform for riders, drivers, and teams without hiding the fact that real local transport depends on */}
-            {/* practical support, local contact, and clear expectations. */}
-            {/* </p> */}
-            <div className="mt-6 flex flex-wrap gap-3">
-              <BaseButton href="/about/terms" variant="solid-dark">
-                About Ecoride
-              </BaseButton>
-              <BaseButton href="/drive" variant="ghost-dark">
-                Driver Opportunities
-              </BaseButton>
-            </div>
-          </div>
-          <div className="w-full lg:col-span-2 flex flex-col lg:flex-row rounded-[18px] justify-between">
-            <MapOffice />
-            <div className="rounded-[18px] min-w-[300px] p-6">
-              <p className="text-[14px] font-semibold text-slate-950">
-                Visit or call
-              </p>
-              <div className="mt-4 space-y-2 text-[14px] leading-6 text-slate-950/80 sm:text-sm sm:leading-7">
-                {appSettings.addressLines.map((line) => (
-                  <p key={line}>{line}</p>
-                ))}
-                {appSettings.phoneNumbers.map((phone) => (
-                  <p key={phone}>{phone}</p>
-                ))}
-                <a
-                  className="rounded-[18px] text-[15px] bg-slate-950 inline-flex break-all items-center gap-2 pl-3 pr-2 text-white hover:scale-[1.03]"
-                  href={`mailto:${appSettings.supportEmail}`}
-                >
-                  {appSettings.supportEmail}
-                  <ArrowRightIcon className="h-5 w-5" />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* office location section
-    <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8">
-      <MapOffice />
-    </section> */}
-    </PublicLayout>
-  );
-};
+      <div className="mt-12 flex flex-wrap gap-6 border-t border-slate-300 pt-6 text-lg font-semibold underline underline-offset-4">
+        <Link href="/ride">Ride with Ecoride</Link>
+        <Link href="/about">About us</Link>
+        <Link href="/about#about-us">Visit our Blantyre office</Link>
+      </div>
+    </section>
+  </PublicLayout>
+);
