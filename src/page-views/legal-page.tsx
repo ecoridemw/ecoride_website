@@ -1,6 +1,9 @@
-import { LegalDocumentView } from '@/components/legal/legal-document';
-import { getLegalDocument, type LegalDocumentSlug } from '@/lib/legal-documents';
-import { PublicLayout } from '@/layouts/public-layout';
+import { LegalDocumentView } from "@/components/legal/legal-document";
+import {
+  getLegalDocument,
+  type LegalDocumentSlug,
+} from "@/lib/legal-documents";
+import { PublicLayout } from "@/layouts/public-layout";
 
 interface LegalPageProps {
   slug: LegalDocumentSlug;

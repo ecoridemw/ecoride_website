@@ -1,0 +1,124 @@
+Ecoride Website v1.0.4.6 Release Notes
+=====================================
+
+Release Date: October 1, 2026 — candidate documentation
+
+MAJOR CHANGES
+=============
+
+## [1.0.4.6] - 2026-10-01
+
+Restores the public website's centering, spacing, text visibility, and responsive columns after the incomplete Tailwind v4 migration while retaining Plus Jakarta Sans. The Home hero renders immediately, important images load eagerly, and the tablet layout keeps the preview clear of the headline and actions.
+
+Diff Baseline
+=============
+
+- **Formatting reference:** [`1.0.4.5.txt`](1.0.4.5.txt), compared with [`1.0.4.4.txt`](1.0.4.4.txt); retain technical sections, file matrix, compatibility notes, and validation reporting with corrected Markdown heading boundaries and navigable file links.
+- **Previous documented version / comparison tag:** `1.0.4.5`.
+- **Full baseline and inspected HEAD:** `c569f61649fa5ef6c18395292cc2c8b76cb8b2b4`; branch `feature/redesign`.
+- **Version mapping:** `1.0.4.5` → requested release-note identity `1.0.4.6`. Both package manifests still declare `1.0.4.5`; this notes-only task does not bump package metadata or change dependencies.
+- **Attribution:** Includes the layout/loading repair, browser regression runner and documentation, plus the user's subsequent `MarketingCard` and `BaseButton` presentation edits. The button edits appeared during note drafting and are included in the final inventory. Existing edits to the historical `1.0.4.5` note are preserved and excluded from scope totals.
+- **Baseline distinction:** The current `1.0.4.5` note already describes the PostCSS plugin correction, but its tagged source still uses the legacy plugin configuration. Consequently, the actual Git comparison includes `postcss.config.js`. The Plus Jakarta Sans loader, `--font-pjs` wiring, and dependency additions already exist in the baseline and are not counted again.
+
+| Scope | Paths | Text lines | Binary bytes |
+| --- | ---: | --- | ---: |
+| Tracked working-tree diff, including generated cache | 16 | `+55/-69` | 0 |
+| Untracked additions | 2 | `+284/-0` | 0 |
+| Effective raw scope | 18 | `+339/-69` | 0 |
+| Authored source/configuration/tests/docs, excluding generated cache | 17 | `+338/-68` | 0 |
+
+Counts exclude `.commits/**`. The existing tracked `tsconfig.tsbuildinfo` change is reported separately as generated cache, not application behavior. Untracked additions are counted from their current text; Git diff alone does not include them. No binary assets are added or modified.
+
+Auditable comparison commands, from the website repository:
+
+```bash
+git diff --no-renames c569f61649fa5ef6c18395292cc2c8b76cb8b2b4 -- . ':(exclude).commits/**'
+git diff --no-renames c569f61649fa5ef6c18395292cc2c8b76cb8b2b4 --numstat -- . ':(exclude).commits/**'
+git ls-files --others --exclude-standard -- . ':(exclude).commits/**'
+git status --short
+```
+
+Tailwind v4 Compilation and Cascade Repair
+==========================================
+
+- `postcss.config.js` selects `@tailwindcss/postcss` instead of the legacy `tailwindcss` and `autoprefixer` plugin entries. Existing installed dependencies are reused; neither package manifest changes in this release scope.
+- `src/styles/main.css` replaces the three v3 `@tailwind` directives with `@import "tailwindcss"` and `@config "../../tailwind.config.ts"`. This loads the default utilities and the existing custom theme, including `max-w-content-wide` and the Plus Jakarta Sans font mapping.
+- `variables.css`, `typography.css`, and `reset.css` are imported into `layer(base)`. Previously, unlayered reset rules outranked Tailwind's layered utilities: `* { margin: 0 }` removed automatic centering and vertical spacing, `a { color: inherit }` hid light-surface links, and image display rules displaced the inline hero logo. The corrected cascade allows explicit utility classes to override these defaults.
+- Arbitrary grid column definitions use underscores for track separators, such as `lg:grid-cols-[1fr_2fr]`. Commas inside CSS functions remain intact: the legal document rail uses `lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)]`.
+- Restored column definitions cover Home, Ride, Drive, Corporate, About, payment information, account deletion, legal documents, and the footer. Existing column ratios and content remain in place; the commented Drive callout also receives the compatible syntax without being re-enabled.
+- `design-system.md` now identifies Plus Jakarta Sans and `--font-pjs`, replacing stale Poppins documentation. The font loader itself is unchanged from `1.0.4.5`.
+
+Immediate Home Hero and Image Loading Policy
+============================================
+
+- `HomePage` removes `showImage` state and its `5000 ms` timeout. The headline, actions, and image start in the existing final composition in server-rendered markup, avoiding a delayed reveal and post-mount repositioning.
+- Below `lg` (`1024px`), the hero keeps the stacked composition. Desktop positioning, transforms, and image sizing begin at `lg` rather than `md`, resolving an overlap reproduced at `768px` in both the public Inter build and the initial local build.
+- `/framed-screenshots/framed-home-page.png` declares its actual `1080 × 1080` source dimensions rather than `900 × 1800`. The asset is unchanged. The image uses `loading="eager"`, `fetchPriority="high"`, and `sizes="(min-width: 1125px) 450px, (min-width: 1024px) 40vw, 32vh"` to reflect its responsive display width.
+- The Home title image and all header logo variants load eagerly. Footer instances retain their existing lazy default because the loading prop is supplied at the header call sites.
+- Ride and Drive hero galleries use `loading={i < 2 ? "eager" : "lazy"}`: the first two screenshots load immediately, while the remaining five stay lazy. All fourteen lower-page Home gallery images remain lazy.
+- Corporate's above-fold illustration uses explicit eager loading and high fetch priority in place of `priority`. No asset, download destination, metadata, or public route is replaced.
+
+Marketing Card and Ghost Button Presentation
+============================================
+
+- The user's concurrent `MarketingCard` edits comment out the rendered eyebrow, change the title's top margins to `mt-0 xl:mt-0`, and increase description/bullet opacity from `text-white/74` to `text-white/80`.
+- The user's `BaseButton` edits add `border border-white/18` to `ghost-light` and `border border-slate-900/12` to `ghost-dark`, while reducing the latter's resting fill from `bg-slate-900/6` to `bg-slate-900/3`. Existing text, underline, hover, and focus utility classes remain in place.
+- The existing component props and content configuration remain compatible. These edits are included in the source inventory, but were made after the repair build's production screenshots and browser checks; those checks do not establish validation of the later card/button presentation.
+
+Browser Regression Coverage and Documentation
+==============================================
+
+- New `scripts/visual-qa.mjs` implements the already-declared `npm run qa:visual` command using Puppeteer and Node assertions. It accepts an installed module through `PUPPETEER_MODULE`, or resolves `puppeteer` normally. No new application dependency is introduced.
+- `ECORIDE_QA_URL` defaults to `http://127.0.0.1:3011`; `ECORIDE_QA_OUTPUT` defaults to `/tmp/ecoride-website-visual-qa`. These settings belong to the QA runner, not production application configuration.
+- The runner checks Home, Ride, Drive, Corporate, About, Terms, Privacy Policy, driver payments, and account deletion at `1440px` and `390px`, plus Home at `320px`, `768px`, `1024px`, and `1920px`: **22 route/viewport combinations**.
+- Assertions cover the loaded font, centered shell, horizontal overflow, responsive grid columns, legible light-surface links, logo display, preserved spacing, eager/lazy image policy, and tablet/mobile image placement. Additional checks exercise the mobile menu and the visible Home hero with JavaScript disabled and reduced-motion preference enabled.
+- The browser session disables cache, records runtime errors and observed LCP-loading warnings, saves screenshots/computed geometry, permits only `GET`/`HEAD`, and blocks embedded third-party frame navigation. It does not submit forms or validate external map behavior.
+- [`docs/testing/website-layout.md`](../docs/testing/website-layout.md) records the diagnosis, loading policy, runner setup, comparison evidence, and validation limitations. Browser checks establish layout/loading behavior; they do not constitute Lighthouse scores or field Core Web Vitals measurements.
+
+Code Files Touched
+==================
+
+| File | Category | Status | Baseline-relative text lines | Responsibility |
+| --- | --- | --- | ---: | --- |
+| [`design-system.md`](../design-system.md) | Documentation | Modified | `+4/-2` | Correct font identity and document image loading policy. |
+| [`postcss.config.js`](../postcss.config.js) | Configuration | Modified | `+1/-2` | Select the existing Tailwind v4 PostCSS plugin. |
+| [`src/styles/main.css`](../src/styles/main.css) | Styling | Modified | `+6/-6` | Load v4 utilities/theme and place global defaults in the base layer. |
+| [`src/components/legal/legal-document.tsx`](../src/components/legal/legal-document.tsx) | Legal UI | Modified | `+1/-1` | Restore legal rail/content columns while preserving `minmax` arguments. |
+| [`src/components/ui/base-button.tsx`](../src/components/ui/base-button.tsx) | Shared UI | Modified | `+2/-2` | User edits to ghost button borders and dark-variant resting fill. |
+| [`src/components/widgets/index-header.tsx`](../src/components/widgets/index-header.tsx) | Shared UI | Modified | `+3/-3` | Load each header logo variant eagerly. |
+| [`src/components/widgets/marketing-card.tsx`](../src/components/widgets/marketing-card.tsx) | Shared UI | Modified | `+5/-5` | User edits to eyebrow visibility, title spacing, and text opacity. |
+| [`src/components/widgets/site-footer.tsx`](../src/components/widgets/site-footer.tsx) | Shared UI | Modified | `+1/-1` | Restore the four desktop footer columns. |
+| [`src/page-views/about-page.tsx`](../src/page-views/about-page.tsx) | Route view | Modified | `+1/-1` | Restore About's custom column definition. |
+| [`src/page-views/corporate-page.tsx`](../src/page-views/corporate-page.tsx) | Route view | Modified | `+4/-3` | Restore grids and use eager/high-priority hero loading. |
+| [`src/page-views/delete-me-page.tsx`](../src/page-views/delete-me-page.tsx) | Route view | Modified | `+2/-2` | Restore both account deletion page grid definitions. |
+| [`src/page-views/drive-page.tsx`](../src/page-views/drive-page.tsx) | Route view | Modified | `+3/-3` | Restore grid syntax and load the first two hero screenshots eagerly. |
+| [`src/page-views/home-page.tsx`](../src/page-views/home-page.tsx) | Route view | Modified | `+18/-34` | Immediate hero, tablet breakpoint, accurate image sizing/loading, and restored grids. |
+| [`src/page-views/payments-info-page.tsx`](../src/page-views/payments-info-page.tsx) | Route view | Modified | `+1/-1` | Restore the payout-method section's custom columns. |
+| [`src/page-views/ride-page.tsx`](../src/page-views/ride-page.tsx) | Route view | Modified | `+2/-2` | Restore the hero grid and eager-load its first two screenshots. |
+| [`docs/testing/website-layout.md`](../docs/testing/website-layout.md) | Documentation | New, untracked | `+43/-0` | Diagnosis, reproducible QA setup, evidence, and limitations. |
+| [`scripts/visual-qa.mjs`](../scripts/visual-qa.mjs) | Browser tests | New, untracked | `+241/-0` | Route/viewport, cascade, loading, mobile menu, and server-rendering regressions. |
+| [`tsconfig.tsbuildinfo`](../tsconfig.tsbuildinfo) | Generated cache | Modified | `+1/-1` | Existing generated working-tree artifact; excluded from authored scope. |
+
+Compatibility and Deployment Notes
+==================================
+
+- Uses the existing Next.js `16.3.8`, React `19.3.0`, and Tailwind CSS `4.3.3` dependency graph. The previous release's Plus Jakarta Sans setup remains active.
+- Rebuild and deploy the website to publish the repaired CSS and image markup together. No backend, rider, driver, or admin companion release is required.
+- No database migration, authentication/payment change, API contract change, DNS change, new production environment variable, or dependency upgrade is included.
+- Package metadata remains `1.0.4.5`; `1.0.4.6` is the requested note identity. Version files, historical notes, generated files, Git history, tags, and deployment state are not changed by this documentation task.
+- Puppeteer must be available separately to run browser QA. The setup guide shows an external temporary installation so application manifests remain unchanged. Screenshots and validation logs are stored outside the repository.
+
+Validation Performed
+====================
+
+The following implementation checks were performed earlier on October 1, 2026. Writing this note did not rerun the build, type checks, or browser suite. The successful production checks describe the repair snapshot before the subsequent marketing-card and ghost-button edits.
+
+- **Passed earlier:** `npm run build`; production pages compiled and prerendered successfully. Existing warnings remain for module-type inference and dynamic filesystem tracing in `src/lib/legal-documents.ts`.
+- **Passed earlier:** `npm run typecheck -- --incremental false` and `npx tsc --noEmit --incremental false`.
+- **Passed earlier:** scoped Prettier verification of `src/styles/main.css`, `src/page-views/home-page.tsx`, and `scripts/visual-qa.mjs`; this is not a claim of whole-repository formatting compliance.
+- **Passed earlier:** `npm run qa:visual` with an explicit installed Puppeteer module and the local production preview: all **22 route/viewport checks**, mobile navigation, and the JavaScript-disabled hero check. No browser runtime errors were recorded.
+- **Observed earlier:** public/local screenshots and computed styles match the `1376px` centered desktop shell and Home column widths at a `1440px` viewport. The public build also exhibits the `768px` overlap repaired by the new Home breakpoint.
+- **Observed earlier:** a separate development-browser check confirms eager loading of both Home hero images and no emitted LCP-loading warning. This does not claim a measured production LCP improvement.
+- **Blocked earlier:** `npm run lint` fails during configuration initialization with `TypeError: Converting circular structure to JSON` in the existing FlatCompat/Next ESLint setup. No lint pass is claimed.
+- **Not rerun for this note:** application validation after the later `MarketingCard` and `BaseButton` edits. No fresh dependency installation, Lighthouse audit, production deployment, or live mutation was performed.
+- **Notes-only validation:** baseline and file-count reconciliation, Markdown parsing, relative-link/table checks, whitespace verification, and preservation checks against the pre-task file snapshot. No visual browser preview of the release-note document was performed.

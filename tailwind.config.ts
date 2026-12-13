@@ -23,7 +23,7 @@ const config: Config = {
         'content-wide': '86rem',
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'sans-serif'],
+        sans: ['var(--font-pjs)', 'sans-serif'],
       },
     },
   },

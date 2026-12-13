@@ -1,14 +1,14 @@
 "use client";
 
-import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { BaseButton } from '@/components/ui/base-button';
-import { MarketingCard } from '@/components/widgets/marketing-card';
-import { SectionHeading } from '@/components/widgets/section-heading';
-import { appSettings } from '@/config/app-settings';
-import { rideFeatureCards } from '@/config/site-content';
-import { PublicLayout } from '@/layouts/public-layout';
-import { useRiderDownloadUrl } from '@/hooks/use-rider-download-url';
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { BaseButton } from "@/components/ui/base-button";
+import { MarketingCard } from "@/components/widgets/marketing-card";
+import { SectionHeading } from "@/components/widgets/section-heading";
+import { appSettings } from "@/config/app-settings";
+import { rideFeatureCards } from "@/config/site-content";
+import { PublicLayout } from "@/layouts/public-layout";
+import { useRiderDownloadUrl } from "@/hooks/use-rider-download-url";
 
 const AutoScrollingGallery = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ const AutoScrollingGallery = () => {
       const maxScroll = Math.max(0, track.scrollWidth - container.offsetWidth);
 
       if (maxScroll > 0) {
-        const speed = maxScroll / duration; 
+        const speed = maxScroll / duration;
         currentX += speed * dt * direction;
 
         if (currentX >= maxScroll) {
@@ -60,30 +60,30 @@ const AutoScrollingGallery = () => {
     // '/home-marketing/processed/01-processed-login-page-phone-otp-page.png',
     // '/home-marketing/processed/02-processed-login-page-email-pass-page.png',
     // '/home-marketing/processed/03-processed-home-page.png',
-    '/home-marketing/marketing-rider/marketing_page_3.png', 
-    '/home-marketing/marketing-rider/marketing_page_4.png',
-    '/home-marketing/marketing-rider/marketing_page_5.png',
-    '/home-marketing/marketing-rider/marketing_page_6.png',
-    '/home-marketing/marketing-rider/marketing_page_7.png',
-    '/home-marketing/marketing-rider/marketing_page_8.png',
-    '/home-marketing/marketing-rider/marketing_page_9.png',
+    "/home-marketing/marketing-rider/marketing_page_3.png",
+    "/home-marketing/marketing-rider/marketing_page_4.png",
+    "/home-marketing/marketing-rider/marketing_page_5.png",
+    "/home-marketing/marketing-rider/marketing_page_6.png",
+    "/home-marketing/marketing-rider/marketing_page_7.png",
+    "/home-marketing/marketing-rider/marketing_page_8.png",
+    "/home-marketing/marketing-rider/marketing_page_9.png",
   ];
 
   return (
-    <div 
-      ref={containerRef} 
+    <div
+      ref={containerRef}
       className="w-full h-full min-h-[360px] overflow-hidden rounded-[8px] bg-slate-900/0 border-none border-slate-900/10 flex items-center"
     >
       <div ref={trackRef} className="flex gap-6 py-0 w-max">
         {images.map((src, i) => (
           <Image
-            key={i} 
-            src={src} 
-            alt={`App Screen ${i + 1}`} 
+            key={i}
+            src={src}
+            alt={`App Screen ${i + 1}`}
             width={360}
             height={760}
             className="h-[360px] xl:h-[480px] w-auto object-contain rounded-[8px] shadow-md hover:scale-[1.05] transition-transform duration-300"
-            loading="lazy"
+            loading={i < 2 ? "eager" : "lazy"}
           />
         ))}
       </div>
@@ -97,15 +97,18 @@ export const RidePage = () => {
   return (
     <PublicLayout pageKey="ride">
       <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-24 md:px-6 md:pt-0 lg:px-8 -mt-8 lg:-mt-12">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr,1.1fr] lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
           {/* Hero */}
           <div className="text-center lg:text-right">
             {/* <p className="text-[16px] ml-1 font-semibold uppercase tracking-[0.26em] text-white/66">Rider App</p> */}
             <h1 className="text-2xl lg:text-[2.8rem] mt-6 max-w-4xl font-semibold leading-[0.96] text-white lg:max-w-5xl">
-              Local first mobility, customer-first safety features, and digital payments.
+              Local first mobility, customer-first safety features, and digital
+              payments.
             </h1>
             <p className="mt-4 max-w-2xl text-[14px] lg:text-base leading-7 text-white/80 lg:max-w-3xl">
-              The Ecoride Rider App brings a distinct feel to Malawian ride-sharing, now with shared rides, live tracking and digital payment. Getting you where you need to go.
+              The Ecoride Rider App brings a distinct feel to Malawian
+              ride-sharing, now with shared rides, live tracking and digital
+              payment. Getting you where you need to go.
             </p>
             <div className="mt-4 flex flex-wrap justify-right gap-3 lg:justify-end">
               <BaseButton href={riderDownloadUrl} variant="solid-light">
@@ -126,7 +129,7 @@ export const RidePage = () => {
           </div>
         </div>
       </section>
-      
+
       {/* TODO: add focused screenshots or videos for marketing */}
       <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8 lg:mb-32">
         <SectionHeading
@@ -163,9 +166,9 @@ export const RidePage = () => {
           ))}
         </div>
       </section> */}
-{/* 
+      {/* 
       <section className="mx-auto max-w-content-wide px-4 pb-16 md:px-6 lg:px-8"> */}
-        {/* <SectionHeading
+      {/* <SectionHeading
           description="The final step in the rider journey: a seamless experience that reinforces confidence and convenience."
           eyebrow="Ready to ride?"
           title="Use the rider app built for clearer local journeys"
@@ -179,7 +182,7 @@ export const RidePage = () => {
             Explore More
           </BaseButton>
         </div> */}
-        {/* </div> */}
+      {/* </div> */}
       {/* </section> */}
     </PublicLayout>
   );

@@ -1,18 +1,17 @@
-import type { MetadataRoute } from 'next';
+import type { MetadataRoute } from "next";
 
-import { appSettings } from '@/config/app-settings';
+import { appSettings } from "@/config/app-settings";
 
 const routes = [
-  '',
-  '/ride',
-  '/drive',
-  '/drive/payments',
-  '/corporate',
-  '/about',
-  '/about/terms',
-  '/about/privacy-policy',
-  '/ecoride-user/delete-me',
-  '/login-coming-soon',
+  "",
+  "/ride",
+  "/drive",
+  "/drive/payments",
+  "/corporate",
+  "/about",
+  "/about/terms",
+  "/about/privacy-policy",
+  "/ecoride-user/delete-me",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -21,7 +20,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return routes.map((route) => ({
     url: `${appSettings.siteUrl}${route}`,
     lastModified,
-    changeFrequency: 'weekly',
-    priority: route === '' ? 1 : 0.8,
+    changeFrequency: "weekly",
+    priority: route === "" ? 1 : 0.8,
   }));
 }

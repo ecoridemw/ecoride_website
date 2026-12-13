@@ -1,12 +1,12 @@
 export type PublicPageKey =
-  | 'home'
-  | 'ride'
-  | 'drive'
-  | 'payments'
-  | 'corporate'
-  | 'about'
-  | 'account'
-  | 'comingSoon';
+  | "home"
+  | "ride"
+  | "drive"
+  | "payments"
+  | "corporate"
+  | "about"
+  | "account"
+  | "comingSoon";
 
 export interface DropdownItem {
   href: string;
@@ -15,7 +15,7 @@ export interface DropdownItem {
 }
 
 export interface NavItem {
-  kind: 'link' | 'dropdown';
+  kind: "link" | "dropdown";
   label: string;
   href?: string;
   items?: DropdownItem[];
