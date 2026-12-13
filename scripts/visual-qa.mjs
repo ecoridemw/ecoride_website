@@ -57,7 +57,16 @@ async function checkGutters(page, route) {
       const footer = rect("footer > div");
       const logo = rect("header a");
       const action = rect("header summary");
+      const menu = document.querySelector("header details");
+      menu.open = true;
+      const panel = rect("header details > div");
+      menu.open = false;
       return {
+        scrollY,
+        headerTop: rect("header").top,
+        panelRight: panel.right,
+        panelLeft: panel.left,
+        mobile: innerWidth < 1024,
         left: main.left,
         right: main.right,
         logo: logo.left,
@@ -66,7 +75,19 @@ async function checkGutters(page, route) {
         footerRight: footer.right,
       };
     }, scroll);
+    assert.equal(edges.scrollY, scroll, route + " scroll position");
+    assert.equal(edges.headerTop, 0, route + " sticky header");
+    assert.ok(
+      edges.panelLeft >= edges.left - 1,
+      route + " panel within content",
+    );
+    if (edges.mobile)
+      assert.ok(
+        Math.abs(edges.panelLeft - edges.left) < 1,
+        route + " mobile menu",
+      );
     for (const [key, expected] of [
+      ["panelRight", edges.right],
       ["logo", edges.left],
       ["action", edges.right],
       ["footerLeft", edges.left],
@@ -82,14 +103,25 @@ async function checkGutters(page, route) {
 }
 
 async function jumpToSection(page, selector) {
-  const hash = await page.$eval(selector, (link) => link.hash);
-  await page.focus(selector);
+  // Do not start a second smooth scroll to a distant link while testing its target.
+  const hash = await page.$eval(selector, (link) => {
+    link.focus({ preventScroll: true });
+    return link.hash;
+  });
   await page.keyboard.press("Enter");
   await page.waitForFunction(
     (hash) => {
       const target = document.getElementById(hash.slice(1));
       if (!target || location.hash !== hash) return false;
       const { top } = target.getBoundingClientRect();
+      const destination = Math.min(
+        document.documentElement.scrollHeight - innerHeight,
+        Math.max(
+          0,
+          scrollY + top - parseFloat(getComputedStyle(target).scrollMarginTop),
+        ),
+      );
+      if (Math.abs(scrollY - destination) > 1) return false;
       return (
         top >=
           document.querySelector("header").getBoundingClientRect().bottom &&
@@ -495,7 +527,7 @@ try {
   const missing = await page.goto(new URL("/missing-page-check", baseUrl).href);
   assert.equal(missing.status(), 404);
   for (const width of [390, 1440]) {
-    await page.setViewport({ width, height: 900 });
+    await page.setViewport({ width, height: 650 });
     await checkGutters(page, "404");
   }
   assert.ok(await page.$('main a[href="/"]'));

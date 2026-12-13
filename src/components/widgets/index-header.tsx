@@ -102,7 +102,7 @@ export const IndexHeader = ({ overlay }: { overlay: boolean }) => {
           >
             <summary
               className={cn(
-                "flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-pill px-3 font-bold lg:px-6 [&::-webkit-details-marker]:hidden",
+                "flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full px-3 font-bold lg:px-6 [&::-webkit-details-marker]:hidden",
                 transparent
                   ? "bg-white text-slate-950"
                   : "bg-slate-950 text-white",
