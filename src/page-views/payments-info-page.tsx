@@ -1,32 +1,34 @@
 import Image from "next/image";
 import Link from "next/link";
 import { BaseButton } from "@/components/ui/base-button";
-import { GuideSteps } from "@/components/widgets/guide-steps";
 import { StoreLinks } from "@/components/widgets/ride-stories";
 import { appSettings } from "@/config/app-settings";
-import { ArrowRightIcon } from "@/icons";
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  EcorideRidesIcon,
+  EcorideFinancesIcon,
+} from "@/icons";
 import { PublicLayout } from "@/layouts/public-layout";
 
 const payoutFlow = [
   {
-    title: "A rider pays in the app",
+    Icon: EcorideRidesIcon,
+    title: "You finish the ride",
     description:
-      "Once you complete the trip, the digital fare appears in your driver balance.",
+      "The rider pays in the app. As soon as the ride ends, Ecoride starts processing your payout.",
   },
   {
-    title: "Ecoride reviews your balance",
+    Icon: EcorideFinancesIcon,
+    title: "Ecoride sends your earnings",
     description:
-      "Ecoride checks completed trips, fees and any adjustments from support or trip reviews.",
+      "After accounting for fees and adjustments, Ecoride sends your earnings to your default payout method.",
   },
   {
-    title: "Ecoride sends your payout",
+    Icon: CheckCircleIcon,
+    title: "Your money arrives",
     description:
-      "During the payout window shown in the Driver app, Ecoride sends cleared earnings to your default payout method.",
-  },
-  {
-    title: "Your provider completes the transfer",
-    description:
-      "The time it takes for the money to reach you depends on your bank or mobile money provider.",
+      "Check your bank account or mobile money wallet. The exact arrival time depends on your provider.",
   },
 ];
 
@@ -58,12 +60,12 @@ export const PaymentsInfoPage = () => (
               <span className="text-[var(--signal)]" />
             </h1>
             <p className="mt-6">
-              Find out when digital fares reach you and choose where to receive
-              your money.
+              Ecoride starts processing your digital payout as soon as the ride
+              ends. It usually takes 1–3 minutes.
             </p>
           </div>
           <BaseButton
-            className="mt-8 min-h-12 rounded-full px-6"
+            className="mt-8 min-h-14 rounded-full px-7 text-base md:text-base"
             href="#payout-methods"
           >
             Set up a payout method{" "}
@@ -98,19 +100,44 @@ export const PaymentsInfoPage = () => (
       </div>
     </section>
     <div className="text-slate-950">
-      <section className="story-width grid gap-8 py-14 md:grid-cols-2 md:py-24">
-        <div>
-          <h2 className="story-heading max-w-lg">How digital payouts work</h2>
-          <div className="mt-8 max-w-md border-l-4 border-[var(--bg-color-primary)] pl-5">
-            <h3 className="text-xl font-bold">Paid in cash?</h3>
-            <p className="mt-2 leading-7 text-slate-700">
-              You collect cash directly from the rider. The trip still appears
-              in your activity history, but the fare is separate from digital
-              payouts.
+      <section
+        id="payout-flow"
+        className="story-width section-anchor py-14 md:py-20"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <h2 className="story-heading max-w-xl">How digital payouts work</h2>
+          <div>
+            <p className="story-heading text-red-700">1–3 minutes</p>
+            <p className="mt-2 font-semibold text-slate-700">
+              Typical processing time after each ride
             </p>
           </div>
         </div>
-        <GuideSteps steps={payoutFlow} />
+        <ol className="payout-track my-10 grid md:my-14 md:grid-cols-3">
+          {payoutFlow.map(({ title, description, Icon }) => (
+            <li
+              key={title}
+              className="relative flex gap-5 pb-8 last:pb-0 md:flex-col md:pr-8 md:pb-0"
+            >
+              <span className="relative z-10 grid size-14 shrink-0 place-items-center rounded-full bg-slate-950 text-3xl text-white">
+                <Icon aria-hidden="true" className="size-7" />
+              </span>
+              <div>
+                <h3 className="text-xl font-extrabold md:text-2xl">{title}</h3>
+                <p className="mt-2 max-w-sm leading-7 text-slate-700">
+                  {description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-slate-950/15 pt-6">
+          <h3 className="text-xl font-bold">Paid in cash?</h3>
+          <p className="max-w-3xl leading-7 text-slate-700">
+            Collect the fare directly from the rider. The trip appears in your
+            history without a separate digital payout.
+          </p>
+        </div>
       </section>
       <section id="payout-methods" className="section-anchor bg-slate-100">
         <div className="story-width grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
