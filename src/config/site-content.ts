@@ -1,5 +1,4 @@
 import type { NavItem, PageTheme, PublicPageKey, SeoProps } from "@/types";
-import { appSettings } from "@/config/app-settings";
 export interface CardContent {
   eyebrow: string;
   title: string;
