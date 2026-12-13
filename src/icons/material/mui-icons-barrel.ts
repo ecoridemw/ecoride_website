@@ -15,3 +15,6 @@ export { default as EcorideNotificationsActiveIcon } from "@mui/icons-material/N
 export { default as EcorideForwardIcon } from "@mui/icons-material/ArrowForwardIosOutlined";
 export { default as EcorideMenuIcon } from "@mui/icons-material/MenuOutlined";
 export { default as EcorideSuperAdminIcon } from "@mui/icons-material/SupervisorAccountOutlined";
+export { default as FacebookIcon } from "@mui/icons-material/Facebook";
+export { default as InstagramIcon } from "@mui/icons-material/Instagram";
+export { default as XIcon } from "@mui/icons-material/X";

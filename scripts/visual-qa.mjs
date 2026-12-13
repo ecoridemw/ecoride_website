@@ -509,6 +509,40 @@ try {
         fullPage: true,
       });
       await checkGutters(page, route);
+      const socials = await page.$$eval(
+        'footer nav[aria-label="Social media"] a',
+        (links) =>
+          links.map((link) => {
+            const icon = link.querySelector('svg[aria-hidden="true"]');
+            const rect = link.getBoundingClientRect();
+            return {
+              name: link.innerText.trim(),
+              url: link.href,
+              visible:
+                Boolean(icon?.getBoundingClientRect().width) &&
+                rect.height >= 44 &&
+                rect.left >= 0 &&
+                rect.right <= innerWidth,
+            };
+          }),
+      );
+      assert.deepEqual(
+        socials,
+        [
+          {
+            name: "Facebook",
+            url: "https://www.facebook.com/ecoride",
+            visible: true,
+          },
+          {
+            name: "Instagram",
+            url: "https://www.instagram.com/ecoride_mw",
+            visible: true,
+          },
+          { name: "X", url: "https://www.twitter.com/ecoride1", visible: true },
+        ],
+        route + " footer at " + width,
+      );
       results.push({ route, width, ...metrics });
     }
   }

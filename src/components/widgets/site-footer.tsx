@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { appSettings } from "@/config/app-settings";
 import { headerNavigation } from "@/config/site-content";
-import { SiteTitleIcon } from "@/icons";
+import { FacebookIcon, InstagramIcon, SiteTitleIcon, XIcon } from "@/icons";
+
+const socialIcons = {
+  Facebook: FacebookIcon,
+  Instagram: InstagramIcon,
+  X: XIcon,
+};
 
 export const SiteFooter = () => (
   <footer className="bg-slate-950 text-white">
@@ -12,13 +18,24 @@ export const SiteFooter = () => (
             <SiteTitleIcon className="-ml-1.5 w-36 md:w-44" />
           </Link>
           <p className="mt-4 text-white/80">Made in Malawi.</p>
-          <div className="mt-4 flex gap-5 text-sm">
-            {appSettings.socialLinks.map(({ href, label }) => (
-              <a key={href} href={href} className="py-3">
-                {label}
-              </a>
-            ))}
-          </div>
+          <nav
+            aria-label="Social media"
+            className="mt-4 flex flex-wrap gap-x-3 text-sm"
+          >
+            {appSettings.socialLinks.map(({ href, label }) => {
+              const Icon = socialIcons[label];
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  className="inline-flex min-h-11 min-w-11 items-center gap-1.5"
+                >
+                  <Icon aria-hidden="true" fontSize="small" />
+                  {label}
+                </a>
+              );
+            })}
+          </nav>
         </div>
         <nav aria-label="Explore" className="grid content-start gap-4">
           {headerNavigation.map(({ href, label }) => (
