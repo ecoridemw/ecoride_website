@@ -53,4 +53,4 @@ npx tsc --noEmit --incremental false
 
 ## Releases
 
-The private website package uses a padded major, minor and build. Keep the package version, both lockfile roots, the badge and its note link together. Each merged change, including a documentation PR, advances one build. See the [numbering policy](AGENTS.md#website-release-numbering), [changelog](CHANGELOG.md) and [redesign inventory](.commits/1.04.089.md).
+The private website package uses a padded major, minor and build. Keep the package version, both lockfile roots, the badge and its note link together. Each merged PR, including a documentation change, advances one build. A batch stamp that only records earlier builds consumes no extra number. See the [numbering policy](AGENTS.md#website-release-numbering), [changelog](CHANGELOG.md) and [redesign inventory](.commits/1.04.089.md).
