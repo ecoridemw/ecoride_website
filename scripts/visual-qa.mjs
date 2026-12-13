@@ -277,7 +277,22 @@ try {
             ),
           ),
         );
+        if (route === "/" || route === "/ride") {
+          assert.equal(
+            await page.$eval(".campaign-image[data-active=true]", (img) =>
+              img.getAttribute("src"),
+            ),
+            "/journeys/passenger.webp",
+          );
+        }
         if (route === "/") {
+          assert.equal(
+            await page.$eval(
+              ".story-controls > div > span",
+              (label) => label.innerText,
+            ),
+            "Ride",
+          );
           assert.equal(
             await page.$eval(".campaign h1", (heading) =>
               heading.innerText.replace(/\s+/g, " ").trim(),
@@ -485,7 +500,7 @@ try {
       if (route === "/" || route === "/ride") {
         const photos =
           route === "/"
-            ? ["rider", "driver", "corporate"]
+            ? ["passenger", "driver", "corporate"]
             : ["passenger", "booking", "journey"];
         for (const [direction, target] of [
           ["Previous", 2],
@@ -498,7 +513,25 @@ try {
               photos[target] +
               '"][data-active=true]',
           );
-          const audience = route === "/" ? photos[target] : "rider";
+          const audience =
+            route === "/" ? ["rider", "driver", "corporate"][target] : "rider";
+          if (route === "/") {
+            const label = ["Ride", "Drive", "Corporate"][target];
+            assert.equal(
+              await page.$eval(
+                ".story-controls > div > span",
+                (el) => el.checkVisibility() && el.innerText,
+              ),
+              label,
+            );
+            assert.equal(
+              await page.$eval(
+                '.story-controls button[aria-current="true"]',
+                (el) => el.getAttribute("aria-label"),
+              ),
+              label,
+            );
+          }
           assert.ok(
             await page.$('.campaign[data-audience="' + audience + '"]'),
           );
