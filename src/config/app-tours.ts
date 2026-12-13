@@ -107,3 +107,30 @@ export const driverSteps: TourStep[] = [
     tap: [31, 22],
   },
 ];
+
+export const companySteps: TourStep[] = [
+  {
+    screen: "company",
+    label: "Membership",
+    heading: "Find your company",
+    copy: "Open Corporate from Rider Home. Check your membership and see which company will be billed before you book.",
+    alt: "Ecoride Corporate Hub with membership, policy and company activity",
+    tap: [44, 48],
+  },
+  {
+    screen: "policy",
+    label: "Travel policy",
+    heading: "Check the rules",
+    copy: "Review your company’s limits and approval requirements. Add a business purpose or other trip details when asked.",
+    alt: "Company travel policy with limits, approvals and required details",
+    tap: [52, 89],
+  },
+  {
+    screen: "confirm",
+    label: "Booking",
+    heading: "Book for work",
+    copy: "Select Ecoride Corporate for an eligible trip. Confirm the ride and pickup point. Find company-funded rides later in Corporate activity.",
+    alt: "Available ride types including Ecoride Corporate",
+    tap: [74, 61],
+  },
+];

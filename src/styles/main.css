@@ -405,3 +405,7 @@ header:has(+ main .campaign) > div {
   --signal: #ff9387;
   --stage: #391318;
 }
+.product-tour[data-audience="corporate"] {
+  --signal: #a5d8ff;
+  --stage: #0f214c;
+}
