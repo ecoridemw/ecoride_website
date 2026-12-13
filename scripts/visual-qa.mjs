@@ -392,8 +392,6 @@ try {
             ),
             "/journeys/passenger.webp",
           );
-        }
-        if (route === "/") {
           assert.equal(
             await page.$eval(
               ".story-controls > div > span",
@@ -401,6 +399,8 @@ try {
             ),
             "Ride",
           );
+        }
+        if (route === "/") {
           assert.equal(
             await page.$eval(".campaign h1", (heading) =>
               heading.innerText.replace(/\s+/g, " ").trim(),
@@ -657,23 +657,26 @@ try {
           );
           const audience =
             route === "/" ? ["rider", "driver", "corporate"][target] : "rider";
-          if (route === "/") {
-            const label = ["Ride", "Drive", "Corporate"][target];
-            assert.equal(
-              await page.$eval(
-                ".story-controls > div > span",
-                (el) => el.checkVisibility() && el.innerText,
-              ),
-              label,
-            );
-            assert.equal(
-              await page.$eval(
-                '.story-controls button[aria-current="true"]',
-                (el) => el.getAttribute("aria-label"),
-              ),
-              label,
-            );
-          }
+          const label =
+            route === "/" ? ["Ride", "Drive", "Corporate"][target] : "Ride";
+          assert.equal(
+            await page.$eval(
+              ".story-controls > div > span",
+              (el) => el.checkVisibility() && el.innerText,
+            ),
+            label,
+          );
+          assert.equal(
+            await page.$eval(
+              '.story-controls button[aria-current="true"]',
+              (el) => el.getAttribute("aria-label"),
+            ),
+            route === "/"
+              ? label
+              : ["Your ride, your way", "Book for later", "Share the journey"][
+                  target
+                ],
+          );
           assert.ok(
             await page.$('.campaign[data-audience="' + audience + '"]'),
           );

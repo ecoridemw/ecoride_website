@@ -76,7 +76,7 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
   const [index, setIndex] = useState(0);
   const { title, text, audience, photo } = stories[index];
   const multiple = stories.length > 1;
-  const showAudience = stories.some(
+  const hasMultipleAudiences = stories.some(
     (story) => story.audience !== stories[0].audience,
   );
   return (
@@ -135,7 +135,7 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
                   type="button"
                   className="group flex h-11 w-11 cursor-pointer items-center justify-center md:w-14"
                   aria-label={
-                    showAudience
+                    hasMultipleAudiences
                       ? audienceLabels[story.audience]
                       : story.title.join(" ")
                   }
@@ -146,21 +146,12 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
                   <span className="h-1 w-8 md:w-full rounded-full bg-white/40 group-hover:bg-white/75 group-aria-[current=true]:bg-white" />
                 </button>
               ))}
-              {showAudience ? (
-                <span
-                  className="pointer-events-none absolute bottom-8 left-1.5 text-sm font-bold sm:static sm:ml-2"
-                  aria-hidden="true"
-                >
-                  {audienceLabels[audience]}
-                </span>
-              ) : (
-                <span
-                  className="hidden md:block ml-2 text-sm font-bold tabular-nums"
-                  aria-hidden="true"
-                >
-                  0{index + 1} / 0{stories.length}
-                </span>
-              )}
+              <span
+                className="pointer-events-none absolute bottom-8 left-1.5 text-sm font-bold sm:static sm:ml-2"
+                aria-hidden="true"
+              >
+                {audienceLabels[audience]}
+              </span>
             </div>
             <StepArrows
               label="story"
