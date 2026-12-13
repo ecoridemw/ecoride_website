@@ -44,6 +44,26 @@ assert.deepEqual(stores, [
   "https://apps.apple.com/za/app/ecoride-driver/id6765518718",
   "https://play.google.com/store/apps/details?id=com.computemore.ecoridedriver",
 ]);
+async function jumpToSection(page, selector) {
+  const hash = await page.$eval(selector, (link) => link.hash);
+  await page.focus(selector);
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(
+    (hash) => {
+      const target = document.getElementById(hash.slice(1));
+      if (!target || location.hash !== hash) return false;
+      const { top } = target.getBoundingClientRect();
+      return (
+        top >=
+          document.querySelector("header").getBoundingClientRect().bottom &&
+        top < innerHeight / 2
+      );
+    },
+    { timeout: 5000 },
+    hash,
+  );
+}
+
 const browser = await puppeteer.launch({ headless: true });
 try {
   const page = await browser.newPage();
@@ -256,6 +276,75 @@ try {
           assert.ok(await page.$("main #" + id));
         assert.ok(await page.$('main a[href^="mailto:"]'));
       }
+      if (route === "/drive/payments") {
+        assert.deepEqual(
+          await page.$$eval("main .stores a", (links) =>
+            links.map((link) => link.href),
+          ),
+          stores.slice(2),
+        );
+        assert.ok(
+          await page.$(
+            "#payout-methods video[controls][playsinline][src][poster]",
+          ),
+        );
+        assert.ok(
+          await page.$("#payout-methods ol li"),
+          "Written payout guide",
+        );
+        await page.$eval("#payout-methods video", async (video) => {
+          const poster = new Image();
+          poster.src = video.poster;
+          await poster.decode();
+        });
+        await jumpToSection(page, 'main a[href="#payout-methods"]');
+      }
+      if (route === "/ecoride-user/delete-me") {
+        assert.ok(await page.$("main #future-actions"));
+        assert.equal(await page.$("main form"), null);
+        assert.ok(await page.$('main a[href="/about/privacy-policy"]'));
+        assert.ok(await page.$('#help-and-support a[href^="mailto:"]'));
+        assert.equal(
+          (await page.$$('#help-and-support a[href^="tel:"]')).length,
+          2,
+        );
+        await jumpToSection(page, 'main a[href="#deletion-flow"]');
+        await jumpToSection(page, '#deletion-flow a[href="#help-and-support"]');
+      }
+      if (route.startsWith("/about/")) {
+        const other =
+          route === "/about/terms" ? "/about/privacy-policy" : "/about/terms";
+        assert.ok(
+          await page.$(`main nav a[href="${route}"][aria-current="page"]`),
+        );
+        assert.ok(await page.$(`main nav a[href="${other}"]`));
+        const mobile = width < 1024;
+        if (mobile) {
+          assert.ok(await page.$("aside details:not([open])"));
+          await page.focus("aside summary");
+          await page.keyboard.press("Enter");
+          await page.waitForSelector("aside details[open]");
+        }
+        const selector = mobile ? "aside details nav a" : "aside > div nav a";
+        const headings = await page.$$eval("article [id]", (nodes) =>
+          nodes.map((el) => "#" + el.id),
+        );
+        assert.ok(headings.length > 1);
+        assert.deepEqual(
+          await page.$$eval(selector, (links) => links.map((el) => el.hash)),
+          headings,
+        );
+        await jumpToSection(page, selector + ":nth-child(2)");
+        await jumpToSection(page, 'main a[href="#document"]');
+        if (mobile) {
+          await page.focus("aside summary");
+          await page.keyboard.press("Enter");
+          await page.waitForSelector("aside details:not([open])");
+        }
+      }
+      await page.evaluate(() =>
+        window.scrollTo({ top: 0, behavior: "instant" }),
+      );
       const slug = route === "/" ? "home" : route.slice(1).replaceAll("/", "-");
       await page.screenshot({
         path: `${output}/${slug}-${width}.png`,
