@@ -1,27 +1,32 @@
 <!-- markdownlint-disable MD024 MD060 MD022 MD032 -->
 # Changelog
 
-All notable changes to the **ecoride_website** project will be documented in this file.
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Each merged change has a [build note](.commits/). Website releases follow the [padded numbering rules](AGENTS.md#website-release-numbering). The legacy entries below keep their original version labels.
 
-## Contents
+## Website redesign · 2026-12-13
 
-- [Changelog](#changelog)
-  - [Contents](#contents)
-  - [\[1.0.1\] - 2026-06-07](#101---2026-06-07)
-    - [Added](#added)
-    - [Validated](#validated)
-    - [Documentation](#documentation)
-    - [Pending](#pending)
-  - [\[1.0.0\] - 2026-04-19](#100---2026-04-19)
-    - [Added](#added-1)
-    - [Resolved](#resolved)
-    - [Validated](#validated-1)
-    - [Documentation](#documentation-1)
-    - [Pending](#pending-1)
+The last four-part version was [1.0.4.6](.commits/1.0.4.6.txt). The dependency repair and 19 redesign PRs brought the website to [1.04.089](.commits/1.04.089.md). That note lists the PRs, source heads and validation evidence in order.
 
----
+| Builds | Changes |
+| --- | --- |
+| [070](.commits/1.04.070.md) | Updated Next.js, restored flat ESLint checks and shared device detection between download hooks. |
+| [071](.commits/1.04.071.md)–[076](.commits/1.04.076.md) | Added public navigation, photographic stories, app walkthroughs, app-specific guides, local contact and 404 recovery. Added browser coverage and four screenshots. |
+| [077](.commits/1.04.077.md)–[080](.commits/1.04.080.md) | Reworked payment help, deletion instructions and both policy readers. Retained the legal sources and recorded four service page previews. |
+| [081](.commits/1.04.081.md)–[085](.commits/1.04.085.md) | Aligned gutters, clarified immediate payout processing and provider arrival, revised Home copy and captions, and limited zoom to the hovered phone. |
+| [086](.commits/1.04.086.md)–[089](.commits/1.04.089.md) | Added social icons, compact app-specific downloads, a fixed Ride caption and a Corporate walkthrough link to Ride. |
+
+### Contributor documentation
+
+| Build | Guide |
+| --- | --- |
+| [1.04.090](.commits/1.04.090.md) | [Release policy and checks](AGENTS.md) |
+| [1.04.091](.commits/1.04.091.md) | [Design system](design-system.md) |
+| [1.04.092](.commits/1.04.092.md) | [Journey decisions](design-changes.md) |
+| [1.04.093](.commits/1.04.093.md) | [React implementation](REACT_DEV_GUIDE.md) |
+| [1.04.094](.commits/1.04.094.md) | [Browser regression guide](docs/testing/website-layout.md) |
+| [1.04.095](.commits/1.04.095.md) | This release index |
+
+## Historical entries
 
 ## [1.0.1] - 2026-06-07
 
