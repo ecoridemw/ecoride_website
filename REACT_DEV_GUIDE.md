@@ -24,7 +24,7 @@ Start with [Ride](src/app/ride/page.tsx). The route owns metadata. Its [page vie
 
 ## Preserve app and support journeys
 
-Pass the same app list to the header and footer. Keep the Rider and Driver destination pairs aligned with the two HTTP 302 handlers. The [client hook](src/hooks/use-download-url.ts) reads a stable device snapshot via useSyncExternalStore. Its server snapshot points to Android. Use explicit store destinations when showing both platform choices.
+Pass the same app list to the header and footer. Keep the Rider and Driver destination pairs aligned with the two HTTP 302 handlers. The header and footer use explicit store links. The retained [client hook](src/hooks/use-download-url.ts) reads a stable device snapshot via useSyncExternalStore. Its server snapshot points to Android. The current views do not call these device helpers.
 
 Use [AppGuides](src/components/widgets/app-guides.tsx) for paired screens with one onward action. Use [GuideSteps](src/components/widgets/guide-steps.tsx) for ordered instructions. Keep the cash explanation, written payout setup and app-specific deletion choices readable without video playback or account access. Leave account operations in the apps.
 
