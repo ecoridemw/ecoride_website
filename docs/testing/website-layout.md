@@ -14,6 +14,12 @@ Use the 031226 rider Home, destination, payment and SafetyHub screens alongside 
 
 The production previews are [Home](../ideas/home.jpg), [Ride](../ideas/ride.jpg), [Drive](../ideas/drive.jpg) and [Corporate](../ideas/corporate.jpg). Capture each at 1536 × 1024 in Chrome with a full-page screenshot after loading fonts and decoding all images. Inspect mobile crops separately.
 
+## Service pages and policies
+
+Use the same Chrome viewport for [Driver payments](../ideas/driver-payments.jpg) and [Account deletion](../ideas/account-deletion.jpg). Capture the opening viewport for [Terms](../ideas/terms.jpg) and [Privacy](../ideas/privacy-policy.jpg) so the document switcher, dates, contents and first section stay legible.
+
+The browser suite follows fragment links by keyboard, checks the payout video markup, decodes its poster, verifies the written alternative, compares Driver badges with both redirects and inspects support links without contacting anyone. It checks both document outlines against every rendered heading and opens the mobile contents by keyboard. Verify the remote recording by loading video metadata separately when the media host is reachable. When changing reader presentation, compare article text, dates and section IDs against the previous build.
+
 ## Run browser checks
 
 The existing `qa:visual` npm command now has a Puppeteer implementation. Supply an installed Puppeteer module using `PUPPETEER_MODULE`, or install it outside the project to avoid changing application dependencies:
