@@ -1,3 +1,5 @@
+import { AppTour } from "@/components/widgets/app-tour";
+import { riderSteps } from "@/config/app-tours";
 import Image from "next/image";
 import Link from "next/link";
 import { RideStories } from "@/components/widgets/ride-stories";
@@ -19,6 +21,7 @@ export const HomePage = () => (
         corporateStory,
       ]}
     />
+    <AppTour label="Inside the rider app" steps={riderSteps} />
     <section className="story-width py-16 text-slate-950 lg:py-24">
       <h2 className="story-heading">More with Ecoride</h2>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
