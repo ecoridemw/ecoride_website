@@ -358,12 +358,17 @@ try {
           "header summary",
         ]) {
           assert.ok(
-            await page.$eval(
-              selector,
-              (control) =>
-                parseFloat(getComputedStyle(control).borderTopLeftRadius) >=
-                control.offsetHeight / 2,
-            ),
+            await page.$eval(selector, (control) => {
+              const style = getComputedStyle(control);
+              return [
+                style.borderTopLeftRadius,
+                style.borderTopRightRadius,
+                style.borderBottomLeftRadius,
+                style.borderBottomRightRadius,
+              ].every(
+                (radius) => parseFloat(radius) >= control.offsetHeight / 2,
+              );
+            }),
             selector + " has pill ends",
           );
         }
