@@ -20,8 +20,31 @@ const routes = [
   "/ecoride-user/delete-me",
 ];
 await mkdir(output, { recursive: true });
-const browser = await puppeteer.launch({ headless: true });
 const results = [];
+const screens = {
+  "/": ["start", "search", "confirm", "pay", "pin", "safety"],
+  "/drive": ["online", "shift", "details", "favorites", "account", "payout"],
+  "/corporate": ["company", "policy", "confirm"],
+};
+screens["/ride"] = screens["/"];
+const stores = [];
+for (const path of ["/download", "/driver-download"]) {
+  for (const agent of ["iPhone", "Android"]) {
+    const response = await fetch(new URL(path, baseUrl), {
+      redirect: "manual",
+      headers: { "user-agent": agent },
+    });
+    assert.equal(response.status, 302);
+    stores.push(response.headers.get("location"));
+  }
+}
+assert.deepEqual(stores, [
+  "https://apps.apple.com/za/app/ecoride/id6764668342",
+  "https://play.google.com/store/apps/details?id=com.computemore.ecoride",
+  "https://apps.apple.com/za/app/ecoride-driver/id6765518718",
+  "https://play.google.com/store/apps/details?id=com.computemore.ecoridedriver",
+]);
+const browser = await puppeteer.launch({ headless: true });
 try {
   const page = await browser.newPage();
   await page.setCacheEnabled(false);
@@ -50,6 +73,9 @@ try {
         waitUntil: "domcontentloaded",
       });
       assert.equal(response.status(), 200, route);
+      await page.evaluate(() =>
+        document.fonts.load('500 48px "Plus Jakarta Sans"').then(() => true),
+      );
       await page.evaluate(() => document.fonts.ready);
       const metrics = await page.evaluate(() => {
         const header = document.querySelector("header > div");
@@ -106,104 +132,129 @@ try {
           `${route}: collapsed grid ${grid.classes}`,
         );
       }
-      if (route === "/") {
-        const hero = await page.evaluate(() => {
-          const img = document.querySelector('img[alt="Ecoride App Preview"]');
-          const headingLogo = document.querySelector("h1 img");
-          const link = document.querySelector(
-            'main section a[href="/corporate"]',
-          );
-          const navLink = document.querySelector("header nav a");
+      const campaign = ["/", "/ride", "/drive", "/corporate"].includes(route);
+      const links = await page.$$eval("header details a", (el) =>
+        el.map((a) => a.href),
+      );
+      for (const url of stores) assert.ok(links.includes(url), url);
+      if (campaign) {
+        const audience =
+          route === "/drive"
+            ? "driver"
+            : route === "/corporate"
+              ? "corporate"
+              : "rider";
+        assert.ok(await page.$('.campaign[data-audience="' + audience + '"]'));
+        const hero = await page.$eval(".campaign-image", async (img) => {
+          await img.decode();
           return {
             loading: img.loading,
             priority: img.fetchPriority,
-            opacity: getComputedStyle(img.parentElement).opacity,
-            ratio:
-              Number(img.getAttribute("width")) /
-              Number(img.getAttribute("height")),
-            display: getComputedStyle(headingLogo).display,
-            linkColor: getComputedStyle(link).color,
-            navColor: getComputedStyle(navLink).color,
-            paragraphMargin: getComputedStyle(
-              document.querySelector("main section p"),
+            opacity: getComputedStyle(img).opacity,
+            width: img.naturalWidth,
+            height: img.naturalHeight,
+            headingMargin: getComputedStyle(
+              document.querySelector(".campaign p"),
             ).marginTop,
+            actionVisible: [...document.querySelectorAll(".campaign a")].every(
+              (el) => {
+                const r = el.getBoundingClientRect();
+                return (
+                  r.x >= 0 &&
+                  r.right <= innerWidth &&
+                  r.height >= 44 &&
+                  el.contains(
+                    document.elementFromPoint(
+                      r.x + r.width / 2,
+                      r.y + r.height / 2,
+                    ),
+                  )
+                );
+              },
+            ),
           };
         });
         assert.equal(hero.loading, "eager");
         assert.equal(hero.priority, "high");
-        assert.equal(
-          hero.opacity,
-          "1",
-          "hero must be visible before any five-second timer",
-        );
-        assert.equal(
-          hero.ratio,
-          1,
-          "hero reserves the square source aspect ratio",
-        );
-        assert.equal(
-          hero.display,
-          "inline-flex",
-          "reset must not override logo display",
-        );
-        assert.notEqual(
-          hero.linkColor,
-          "rgb(255, 255, 255)",
-          "light CTA must be legible",
-        );
-        assert.notEqual(
-          hero.navColor,
-          "rgb(255, 255, 255)",
-          "light navigation must be legible",
-        );
+        assert.equal(hero.opacity, "1");
+        assert.ok(hero.width > hero.height);
+        assert.notEqual(hero.headingMargin, "0px");
+        assert.ok(hero.actionVisible, route + " actions at " + width);
+        assert.equal(metrics.eager, 1);
         assert.ok(
-          parseFloat(hero.paragraphMargin) > 0,
-          "spacing utilities survive the reset",
+          await page.$$eval(".story-controls button", (buttons) =>
+            buttons.every(
+              (button) => button.offsetWidth >= 44 && button.offsetHeight >= 44,
+            ),
+          ),
         );
+        const steps = screens[route];
+        assert.ok(metrics.lazy >= steps.length);
         assert.equal(
-          metrics.eager,
-          2,
-          "only the hero and heading logo are eager on Home",
+          await page.$$eval(
+            ".phone img",
+            (imgs) => imgs.filter((i) => i.loading === "lazy").length,
+          ),
+          steps.length,
         );
-        assert.equal(metrics.lazy, 14, "lower-page galleries remain lazy");
-        if (width < 1024) {
-          const stacked = await page.evaluate(() => {
-            const image = document.querySelector(
-              'img[alt="Ecoride App Preview"]',
-            );
-            const cta = document.querySelector(
-              'main section a[href="/corporate"]',
-            );
-            return (
-              cta.getBoundingClientRect().bottom <
-              image.getBoundingClientRect().top
-            );
-          });
-          assert.ok(
-            stacked,
-            "tablet/mobile hero image must not cover the actions",
+        if (route !== "/corporate") {
+          const badges = await page.$$eval(".stores img", async (imgs) =>
+            Promise.all(
+              imgs.map(async (img) => {
+                await img.decode();
+                return {
+                  href: img.closest("a").href,
+                  height: img.getBoundingClientRect().height,
+                };
+              }),
+            ),
           );
-        }
-        if (width === 390) {
-          await page.click('button[aria-label="Open navigation menu"]');
-          await page.waitForSelector("header > div:nth-child(2)", {
+          assert.deepEqual(
+            badges.map((b) => b.href),
+            route === "/drive" ? stores.slice(2) : stores.slice(0, 2),
+          );
+          assert.ok(
+            badges[0].height >= 40 &&
+              Math.abs(badges[0].height - badges[1].height) < 2,
+            "balanced store badges at " + width,
+          );
+        } else
+          assert.ok(
+            await page.$('.campaign a[href^="mailto:support@ecoridemw.com"]'),
+          );
+        if (route === "/drive")
+          assert.ok(await page.$('main a[href="/drive/payments"]'));
+        if (route === "/" && width === 390) {
+          await page.click("header summary");
+          await page.waitForSelector("header details[open] nav", {
             visible: true,
           });
-          const menu = await page.$("header > div:nth-child(2)");
-          const links = await menu.$$eval("a", (elements) =>
-            elements.map((element) => element.textContent),
+          assert.deepEqual(
+            await page.$$eval("header details nav a", (els) =>
+              els.map((e) => e.textContent),
+            ),
+            ["Ride", "Drive", "Corporate", "About", "Log in"],
           );
-          assert.ok(
-            links.includes("Ride") && links.includes("Drive"),
-            "mobile menu links",
+          await page.screenshot({ path: output + "/home-mobile-menu.png" });
+          await page.keyboard.press("Escape");
+          await page.waitForSelector("header details:not([open])");
+          assert.equal(
+            await page.evaluate(() => document.activeElement.tagName),
+            "SUMMARY",
           );
-          await page.screenshot({ path: `${output}/home-mobile-menu.png` });
-          await page.click('button[aria-label="Open navigation menu"]');
         }
       }
-      if (route === "/ride" || route === "/drive") {
-        assert.equal(metrics.eager, 2, "first two hero screenshots are eager");
-        assert.equal(metrics.lazy, 5, "remaining hero screenshots stay lazy");
+      if (route === "/about") {
+        for (const id of [
+          "about-us",
+          "how-ecoride-works",
+          "partners",
+          "blog",
+          "explore",
+          "corporate-overview",
+        ])
+          assert.ok(await page.$("main #" + id));
+        assert.ok(await page.$('main a[href^="mailto:"]'));
       }
       const slug = route === "/" ? "home" : route.slice(1).replaceAll("/", "-");
       await page.screenshot({
@@ -214,6 +265,109 @@ try {
     }
   }
 
+  for (const [route, steps] of Object.entries(screens)) {
+    for (const reduced of [false, true]) {
+      await page.emulateMediaFeatures([
+        {
+          name: "prefers-reduced-motion",
+          value: reduced ? "reduce" : "no-preference",
+        },
+      ]);
+      await page.setViewport({ width: reduced ? 390 : 1440, height: 900 });
+      await page.goto(new URL(route, baseUrl).href, { waitUntil: "load" });
+      await page.waitForFunction(
+        () =>
+          document.querySelector("header summary") !== null &&
+          document.readyState === "complete",
+      );
+      if (route === "/" || route === "/ride") {
+        const photos =
+          route === "/"
+            ? ["rider", "driver", "corporate"]
+            : ["passenger", "booking", "journey"];
+        for (const [direction, target] of [
+          ["Previous", 2],
+          ["Next", 0],
+          ["Next", 1],
+        ]) {
+          await page.click('button[aria-label="' + direction + ' story"]');
+          await page.waitForSelector(
+            '.campaign-image[data-photo="' +
+              photos[target] +
+              '"][data-active=true]',
+          );
+          const audience = route === "/" ? photos[target] : "rider";
+          assert.ok(
+            await page.$('.campaign[data-audience="' + audience + '"]'),
+          );
+          const actions = await page.$$eval(".campaign a", (els) =>
+            els.map((e) => e.href),
+          );
+          if (route === "/" && target === 2)
+            assert.match(actions[0], /^mailto:/);
+          else
+            assert.deepEqual(
+              actions,
+              route === "/" && target === 1
+                ? stores.slice(2)
+                : stores.slice(0, 2),
+            );
+        }
+      }
+      await page.$eval("#tour", (el) =>
+        el.scrollIntoView({ behavior: "instant" }),
+      );
+      await page.waitForSelector(".phone-stage[data-revealed]");
+      assert.ok(
+        await page.$eval(
+          "header",
+          (el) => el.getBoundingClientRect().top === 0,
+        ),
+      );
+      const current = async (name) => {
+        await page.waitForSelector(
+          '.phone[data-position=current] img[src$="/' + name + '.webp"]',
+          { timeout: 4000 },
+        );
+        await page.$eval(".phone[data-position=current] img", (el) =>
+          el.decode(),
+        );
+        assert.equal(
+          await page.$$eval(".phone[aria-hidden=false]", (el) => el.length),
+          1,
+        );
+      };
+      await current(steps[0]);
+      const buttons = await page.$$(
+        "#tour button[aria-current], #tour button.group",
+      );
+      assert.equal(buttons.length, steps.length);
+      for (const [index, button] of buttons.entries()) {
+        await button.focus();
+        await page.keyboard.press("Enter");
+        await current(steps[index]);
+      }
+      await page.evaluate(() => {
+        for (const dir of ["Next", "Previous", "Next"])
+          document
+            .querySelector('button[aria-label="' + dir + ' step"]')
+            .click();
+      });
+      await current(steps[0]);
+      if (reduced)
+        assert.equal(
+          await page.evaluate(
+            () =>
+              document.querySelector("main").getAnimations({ subtree: true })
+                .length,
+          ),
+          0,
+        );
+    }
+  }
+  const missing = await page.goto(new URL("/missing-page-check", baseUrl).href);
+  assert.equal(missing.status(), 404);
+  assert.ok(await page.$('main a[href="/"]'));
   // The Home layout and eager image must also work without hydration and with reduced motion.
   await page.setJavaScriptEnabled(false);
   await page.emulateMediaFeatures([
@@ -223,13 +377,12 @@ try {
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   await page.evaluate(() => document.fonts.ready);
   assert.equal(
-    await page.$eval(
-      'img[alt="Ecoride App Preview"]',
-      (img) => getComputedStyle(img.parentElement).opacity,
-    ),
+    await page.$eval(".campaign-image", (img) => getComputedStyle(img).opacity),
     "1",
   );
   await page.screenshot({ path: `${output}/home-without-js.png` });
+  assert.ok(await page.$(".campaign .stores a"));
+  assert.ok(await page.$("#tour noscript li"));
   assert.deepEqual(errors, [], "browser runtime errors");
   assert.deepEqual(lcpWarnings, [], "hero loading warnings");
   await writeFile(`${output}/results.json`, JSON.stringify(results, null, 2));
