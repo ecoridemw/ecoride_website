@@ -84,7 +84,7 @@ export const pageSeo: Record<PublicPageKey, SeoProps> = {
   corporate: {
     title: "Ecoride Corporate | Reliable Transport For Teams",
     description:
-      "Explore corporate mobility with fixed per-km pricing, local support, dashboard visibility, and a more sustainable alternative to managing fleets.",
+      "See how teams in Malawi use Ecoride for company-funded trips, travel policies, approvals and ride history.",
     canonical: "/corporate",
     ogImage: "/ecoride-256.png",
     keywords: [
