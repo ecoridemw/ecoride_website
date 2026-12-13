@@ -10,6 +10,7 @@ import { cn } from "@/utils/cn";
 interface PublicLayoutProps {
   children: ReactNode;
   pageKey: PublicPageKey;
+  overlayHeader?: boolean;
   tone?: "brand" | "light";
 }
 
@@ -18,6 +19,7 @@ export const PublicLayout = ({
   children,
   pageKey,
   tone = "brand",
+  overlayHeader = false,
 }: PublicLayoutProps) => {
   const theme = pageThemes[pageKey];
   const pageStyle = {
@@ -44,9 +46,9 @@ export const PublicLayout = ({
         />
       )}
 
-      <IndexHeader pageKey={pageKey} tone={tone} />
+      <IndexHeader overlay={overlayHeader} />
       <main>{children}</main>
-      <SiteFooter tone={tone} />
+      <SiteFooter />
     </div>
   );
 };

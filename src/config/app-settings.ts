@@ -1,10 +1,3 @@
-import { useDriverDownloadUrl } from "@/hooks/use-driver-download-url";
-import { useRiderDownloadUrl } from "@/hooks/use-rider-download-url";
-
-const riderAppLink = useRiderDownloadUrl;
-// const riderAppTesterLink = process.env.CLOSED_TESTING_RIDER_APP_TESTER_LINK || 'https://play.google.com/apps/testing/com.computemore.ecoride';
-const driverAppLink = useDriverDownloadUrl;
-// const driverAppTesterLink = process.env.CLOSED_TESTING_DRIVER_APP_TESTER_LINK || 'https://play.google.com/apps/testing/com.computemore.ecoridedriver';
 const driverPayoutMethodsVideoUrl =
   process.env.NEXT_PUBLIC_DRIVER_PAYOUT_METHODS_VIDEO_URL ||
   "https://media.ecoridemw.com/videos/iphone-17-pro_payout-method-add-720p.mp4";
@@ -28,11 +21,15 @@ export const appSettings = {
   downloadLinks: {
     rider: {
       label: "Rider",
-      href: riderAppLink,
+      ios: "https://apps.apple.com/za/app/ecoride/id6764668342",
+      android:
+        "https://play.google.com/store/apps/details?id=com.computemore.ecoride",
     },
     driver: {
       label: "Driver",
-      href: driverAppLink,
+      ios: "https://apps.apple.com/za/app/ecoride-driver/id6765518718",
+      android:
+        "https://play.google.com/store/apps/details?id=com.computemore.ecoridedriver",
     },
   },
   media: {

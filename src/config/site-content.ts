@@ -1,4 +1,5 @@
 import type { NavItem, PageTheme, PublicPageKey, SeoProps } from "@/types";
+
 export interface CardContent {
   eyebrow: string;
   title: string;
@@ -22,18 +23,6 @@ export interface AboutSection {
   description: string;
   cards: CardContent[];
 }
-
-// About us dropdown items that appear in the header and footer across the site
-const aboutDropdownItems = [
-  // { href: '/about#about-us', label: 'About Us' },
-  // { href: '/about#partners', label: 'Partners' },
-  // { href: '/about#how-ecoride-works', label: 'How Ecoride Works' },
-  // { href: '/about#explore', label: 'Explore' },
-  // { href: '/about#blog', label: 'Blog' },
-  // { href: '/about#corporate-overview', label: 'Corporate' },
-  { href: "/about/terms", label: "Terms" },
-  { href: "/about/privacy-policy", label: "Privacy Policy" },
-] as const;
 
 // this file centralizes all the static content for the site, such as page themes, SEO metadata, navigation items, and marketing copy for each section
 export const pageThemes: Record<PublicPageKey, PageTheme> = {
@@ -165,45 +154,12 @@ export const legalPageSeo = {
   },
 } satisfies Record<"privacyPolicy" | "terms", SeoProps>;
 
-export const headerNavigation: Record<PublicPageKey, NavItem[]> = {
-  home: [
-    { kind: "link", label: "Ride", href: "/ride" },
-    { kind: "link", label: "Drive", href: "/drive" },
-    { kind: "link", label: "Ecoride Corporate", href: "/corporate" },
-    { kind: "dropdown", label: "About", items: [...aboutDropdownItems] },
-  ],
-  ride: [
-    { kind: "link", label: "Ride", href: "/ride" },
-    // { kind: 'link', label: 'Rent' },
-  ],
-  drive: [
-    { kind: "link", label: "Drive", href: "/drive" },
-    { kind: "link", label: "Payments", href: "/drive/payments" },
-    // { kind: 'link', label: 'Rent out'},
-  ],
-  payments: [
-    { kind: "link", label: "Drive", href: "/drive" },
-    { kind: "link", label: "Payments", href: "/drive/payments" },
-    { kind: "dropdown", label: "About", items: [...aboutDropdownItems] },
-  ],
-  corporate: [
-    { kind: "link", label: "Ecoride Corporate", href: "/corporate" },
-    // { kind: 'link', label: 'Partnerships' },
-  ],
-  about: [
-    { kind: "link", label: "About", href: "/about" },
-    { kind: "dropdown", label: "Explore", items: [...aboutDropdownItems] },
-  ],
-  account: [
-    { kind: "link", label: "Ride", href: "/ride" },
-    { kind: "link", label: "Drive", href: "/drive" },
-    { kind: "dropdown", label: "About", items: [...aboutDropdownItems] },
-  ],
-  comingSoon: [
-    { kind: "link", label: "Ride", href: "/ride" },
-    { kind: "link", label: "Drive", href: "/drive" },
-  ],
-};
+export const headerNavigation = [
+  { kind: "link", label: "Ride", href: "/ride" },
+  { kind: "link", label: "Drive", href: "/drive" },
+  { kind: "link", label: "Corporate", href: "/corporate" },
+  { kind: "link", label: "About", href: "/about" },
+] satisfies NavItem[];
 
 export const homeAboutCards: CardContent[] = [
   {
