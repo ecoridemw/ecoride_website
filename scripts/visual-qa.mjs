@@ -44,6 +44,43 @@ assert.deepEqual(stores, [
   "https://apps.apple.com/za/app/ecoride-driver/id6765518718",
   "https://play.google.com/store/apps/details?id=com.computemore.ecoridedriver",
 ]);
+async function checkGutters(page, route) {
+  for (const scroll of [0, 160]) {
+    const edges = await page.evaluate(async (scroll) => {
+      window.scrollTo({ top: scroll, behavior: "instant" });
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      );
+      const rect = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const main = rect("main .story-width");
+      const footer = rect("footer > div");
+      const logo = rect("header a");
+      const action = rect("header summary");
+      return {
+        left: main.left,
+        right: main.right,
+        logo: logo.left,
+        action: action.right,
+        footerLeft: footer.left,
+        footerRight: footer.right,
+      };
+    }, scroll);
+    for (const [key, expected] of [
+      ["logo", edges.left],
+      ["action", edges.right],
+      ["footerLeft", edges.left],
+      ["footerRight", edges.right],
+    ]) {
+      assert.ok(
+        Math.abs(edges[key] - expected) < 1,
+        `${route}: ${key} at scroll ${scroll} should align to ${expected}, found ${edges[key]}`,
+      );
+    }
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+}
+
 async function jumpToSection(page, selector) {
   const hash = await page.$eval(selector, (link) => link.hash);
   await page.focus(selector);
@@ -350,6 +387,7 @@ try {
         path: `${output}/${slug}-${width}.png`,
         fullPage: true,
       });
+      await checkGutters(page, route);
       results.push({ route, width, ...metrics });
     }
   }
@@ -456,6 +494,10 @@ try {
   }
   const missing = await page.goto(new URL("/missing-page-check", baseUrl).href);
   assert.equal(missing.status(), 404);
+  for (const width of [390, 1440]) {
+    await page.setViewport({ width, height: 900 });
+    await checkGutters(page, "404");
+  }
   assert.ok(await page.$('main a[href="/"]'));
   // The Home layout and eager image must also work without hydration and with reduced motion.
   await page.setJavaScriptEnabled(false);
