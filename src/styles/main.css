@@ -300,3 +300,104 @@ header:has(+ main .campaign) > div {
     position: relative;
   }
 }
+
+.product-tour {
+  --signal: #80f4cd;
+  --stage: #082d2c;
+  background: var(--stage);
+  color: white;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone-stage[data-revealed] {
+    animation: unfold 1s var(--story-ease);
+  }
+  @keyframes unfold {
+    from {
+      transform: perspective(80rem) rotateY(-24deg) translateY(5%) scale(0.9);
+    }
+  }
+}
+@media (width < 48rem) {
+  .phone {
+    width: min(44vw, 12rem);
+  }
+}
+.phone-stage {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  perspective: 80rem;
+  position: relative;
+}
+.phone-stage::before {
+  content: "";
+  position: absolute;
+  width: 75%;
+  aspect-ratio: 1/1.3;
+  border: clamp(1rem, 4vw, 4rem) solid var(--signal);
+  border-radius: 50%;
+  outline: 1px solid var(--signal);
+  outline-offset: 2rem;
+  opacity: 0.18;
+  transform: rotate(38deg);
+  z-index: -1;
+}
+.phone {
+  grid-area: 1/1;
+  position: relative;
+  width: clamp(11rem, 20vw, 19rem);
+  opacity: 0;
+  transform: translateX(-65%) rotateY(35deg) rotate(-14deg) scale(0.75);
+  pointer-events: none;
+}
+.phone[data-position="next"] {
+  opacity: 0.84;
+  transform: translateX(55%) rotateY(-22deg) rotate(11deg) scale(0.89);
+  z-index: 1;
+}
+.phone[data-position="current"] {
+  opacity: 1;
+  z-index: 2;
+  transform: translateX(-23%) rotateY(5deg) rotate(-4deg);
+  filter: drop-shadow(0 1rem 1rem #0006);
+}
+.tap {
+  position: absolute;
+  translate: -50% -50%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px var(--stage);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone {
+    transition:
+      transform 0.8s var(--story-ease),
+      opacity 0.45s;
+  }
+  .phone-stage[data-revealed] .tap {
+    animation: press 1.4s ease-out 2;
+  }
+  @keyframes press {
+    0%,
+    100% {
+      scale: 1;
+    }
+    25% {
+      scale: 0.72;
+    }
+    65% {
+      box-shadow:
+        0 0 0 2px var(--stage),
+        0 0 0 0.8rem #fff6;
+    }
+  }
+}
+@media (scripting: none) {
+  .tour-actions {
+    display: none;
+  }
+}
