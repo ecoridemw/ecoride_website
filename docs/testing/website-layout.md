@@ -6,9 +6,13 @@ The October 1, 2026 font change retains Plus Jakarta Sans (`--font-pjs`). The la
 - Global reset and typography imports must live in the `base` cascade layer. Unlayered `* { margin: 0 }`, `a { color: inherit }`, image display, and form font rules otherwise override Tailwind utilities, removing centering, spacing, link colors, and inline logos.
 - Arbitrary grid column separators use underscores in v4. Commas inside functions such as `minmax(0,280px)` remain commas. This repair restores the existing column ratios across route views, the footer, and legal documents.
 
-The Home hero is rendered immediately in its final position. Its square source dimensions are declared correctly, with eager loading, high fetch priority, and responsive `sizes`. Header logos and the first two screenshots in Ride/Drive hero galleries also load eagerly; lower Home galleries stay lazy. Corporate uses explicit eager/high-priority loading instead of the deprecated Next.js `priority` prop.
+The Home, Ride, Drive and Corporate campaigns render the first portrait eagerly at high priority. Use the original pre-encoded WebP at its native aspect ratio with a mobile crop. Subsequent portraits and tour screens use lazy loading. Static screen order and actions live in the route views and app-tours configuration.
 
-A tablet overlap was reproduced in the public Inter build as well. Home now keeps the stacked layout below `lg` (1024px), preserving the desktop split at larger widths. No route, content, dependency, API contract, or environment setting changes are required.
+## Capture handling
+
+Use the 031226 rider Home, destination, payment and SafetyHub screens alongside confirmation and precise pickup. Driver Home comes before closed shifts, trip details, returning riders, account and payout setup. Corporate uses the hub, policy and ride picker. Keep the real UI. Use fictional addresses, wallet data and map locations before encoding rider screens and replace driver names, photos, identifiers, maps, trip times and amounts with fictional examples before export. Driver Home shows MWK 346,791 as an illustration. Review each flattened image before adding it to public/journeys. Never include private sources or capture account information in the repository.
+
+The production previews are [Home](../ideas/home.jpg), [Ride](../ideas/ride.jpg), [Drive](../ideas/drive.jpg) and [Corporate](../ideas/corporate.jpg). Capture each at 1536 × 1024 in Chrome with a full-page screenshot after loading fonts and decoding all images. Inspect mobile crops separately.
 
 ## Run browser checks
 
@@ -30,7 +34,7 @@ npm run qa:visual
 
 Use the actual module entry path for your installed Puppeteer version. `ECORIDE_QA_OUTPUT` optionally overrides the default `/tmp/ecoride-website-visual-qa` screenshot/report directory. These variables configure the QA runner only.
 
-The runner checks nine routes at desktop/mobile widths and four extra Home widths (320, 768, 1024, 1920), including font loading, centered containers, desktop grid columns, light-surface links, eager/lazy image policy, tablet overlap, mobile navigation, and the visible Home hero without JavaScript. It rejects browser runtime errors and observed LCP-loading warnings. It makes only GET/HEAD requests and blocks embedded third-party frame navigation; it never submits forms. Screenshots are outside the repository. This is layout/loading regression coverage, not a Lighthouse or field Core Web Vitals score.
+The runner checks nine routes at desktop/mobile widths and four extra Home widths (320, 768, 1024, 1920), including font loading, centered containers, desktop grid columns, store links against both redirect routes, badge sizes, campaign actions, mobile navigation and Escape, all six About anchors, 404 recovery, tour selection and rapid reversal, reduced motion, and the Home hero and tour copy without JavaScript. It rejects browser runtime errors and observed LCP-loading warnings. It makes only GET/HEAD requests and blocks embedded third-party frame navigation; it never submits forms. The runner writes diagnostic screenshots outside the repository. This is layout/loading regression coverage, not a Lighthouse or field Core Web Vitals score.
 
 References: [Tailwind v4 migration](https://tailwindcss.com/docs/upgrade-guide), [Next.js image loading](https://nextjs.org/docs/app/api-reference/components/image).
 
