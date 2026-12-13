@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 // Use an installed Puppeteer, or an absolute module path supplied by the QA environment.
 const { default: puppeteer } = await import(
@@ -8,6 +8,9 @@ const { default: puppeteer } = await import(
 const baseUrl = process.env.ECORIDE_QA_URL ?? "http://127.0.0.1:3011";
 const output =
   process.env.ECORIDE_QA_OUTPUT ?? "/tmp/ecoride-website-visual-qa";
+const { version } = JSON.parse(
+  await readFile(new URL("../package.json", import.meta.url), "utf8"),
+);
 const routes = [
   "/",
   "/ride",
@@ -598,6 +601,13 @@ try {
         fullPage: true,
       });
       await checkGutters(page, route);
+      assert.equal(
+        await page.$eval('footer nav[aria-label="Legal"] small', (label) =>
+          label.checkVisibility() ? label.innerText : "",
+        ),
+        "Website v" + version,
+        route + " footer version at " + width,
+      );
       const socials = await page.$$eval(
         'footer nav[aria-label="Social media"] a',
         (links) =>
