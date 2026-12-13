@@ -1,72 +1,41 @@
-# React Development Guide
+# React development guide
 
-This repository is a Next.js App Router project using TypeScript, Tailwind CSS, and a config-driven public marketing architecture. It is not a Vite application.
+The public website uses Next.js 16 App Router, React 19, strict TypeScript and Tailwind CSS 4. See the [setup guide](README.md) and [visual rules](design-system.md).
 
-## Current stack
+## Follow a route
 
-- Next.js App Router
-- React with TypeScript
-- Tailwind CSS
-- ESLint with Next.js rules
-- Server-first route rendering for SEO-sensitive public pages
+Start with [Ride](src/app/ride/page.tsx). The route owns metadata. Its [page view](src/page-views/ride-page.tsx) composes the layout, story data, walkthrough and guides. Keep route views in src/page-views. Reserve src/app for routing concerns.
 
-## Project expectations
+| Responsibility | Implementation |
+| --- | --- |
+| Navigation, themes and metadata | [site-content.ts](src/config/site-content.ts) |
+| Stores, contact details and payout video | [app-settings.ts](src/config/app-settings.ts) |
+| Shared Driver and Corporate stories | [stories.ts](src/config/stories.ts) |
+| Step order, descriptive text, screens and tap positions | [app-tours.ts](src/config/app-tours.ts) |
+| Shared app selection and header mode | [PublicLayout](src/layouts/public-layout.tsx) |
+| Policy parsing and rendering | [legal-documents.ts](src/lib/legal-documents.ts) and [LegalDocumentView](src/components/legal/legal-document.tsx) |
 
-- Keep route files inside `src/app` and keep route-level view composition in `src/page-views`.
-- Prefer React Server Components by default. Only use client components where interactivity is required, such as the header dropdowns and mobile navigation.
-- Keep marketing content config-driven where practical by extending `src/config/site-content.ts` instead of scattering copy across many files.
-- Preserve the current route color identities and shared visual system unless a scoped task explicitly changes them.
+## Keep state local
 
-## Common workflows
+- [IndexHeader](src/components/widgets/index-header.tsx) owns the scroll state and a ref to the native menu. Only an overlaid header listens to scroll. Outside pointer and focus events dismiss the panel. Escape returns focus to its summary. Remove document and window listeners during cleanup.
+- [RideStories](src/components/widgets/ride-stories.tsx) requires a nonempty story tuple. Derive the photo, title, audience and action from the selected index. With one story omit the carousel controls. With multiple stories give each selector a distinct name, using the story title when the audience is shared.
+- [AppTour](src/components/widgets/app-tour.tsx) advances the active index with wraparound. The next frame previews the following step. Only the active screen is exposed to assistive technology. Use stable screen keys and keep the polite announcement separate from the arrows. The section takes its accessible name from the visible heading, which can contain a link.
+- Use IntersectionObserver for the one-time reveal and disconnect on cleanup. Keep the first step server-rendered, retain the ordered fallback instructions and respect reduced motion. Avoid timers for story changes.
 
-Install dependencies:
+## Preserve app and support journeys
 
-```bash
-npm install
-```
+Pass the same app list to the header and footer. Keep the Rider and Driver destination pairs aligned with the two HTTP 302 handlers. The [client hook](src/hooks/use-download-url.ts) reads a stable device snapshot via useSyncExternalStore. Its server snapshot points to Android. Use explicit store destinations when showing both platform choices.
 
-Start development:
+Use [AppGuides](src/components/widgets/app-guides.tsx) for paired screens with one onward action. Use [GuideSteps](src/components/widgets/guide-steps.tsx) for ordered instructions. Keep the cash explanation, written payout setup and app-specific deletion choices readable without video playback or account access. Leave account operations in the apps.
 
-```bash
-npm run dev
-```
+## Styling and verification
 
-Run lint:
+Import Tailwind and the TypeScript theme through [main.css](src/styles/main.css). Keep resets in the base layer. Reuse the story gutter, shared heading, section anchors and icon exports. Keep app imagery under public/journeys and verify that captures contain fictional data.
 
-```bash
+Run the checks appropriate to the change. Use the [browser guide](docs/testing/website-layout.md) for interactive journeys. Type checking can run without writing a cache.
+
+```sh
 npm run lint
+npm run typecheck -- --incremental false
+npx tsc --noEmit --incremental false
 ```
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## File conventions
-
-- `src/app`: App Router route entry points, metadata-bearing route files, `robots.ts`, and `sitemap.ts`
-- `src/page-views`: route-specific presentation components used by App Router pages
-- `src/components`: shared UI and reusable marketing widgets
-- `src/config`: page content, navigation, themes, and SEO content sources
-- `src/layouts`: route wrappers such as the public layout shell
-- `src/styles`: global CSS layers and shared visual utilities
-
-## React guidance for this repo
-
-- Prefer simple component boundaries over premature optimization.
-- Reuse shared widgets like `BaseButton`, `MarketingCard`, and `SectionHeading` before introducing one-off markup.
-- When adding links for marketing cards or CTAs, preserve semantic HTML and internal linking value.
-- Keep content sections lean. If a page starts accumulating large copy blocks, move that content into `src/config/site-content.ts`.
-
-## SEO and rendering guidance
-
-- Do not move public pages back into a Pages Router structure.
-- Keep metadata changes aligned with `src/config/site-content.ts` and the existing metadata helpers.
-- Preserve server-rendered output for public marketing routes unless a task explicitly requires a client-only interaction.
-
-## Responsive UI guidance
-
-- Mobile spacing and typography should be tuned first, then scaled upward.
-- Keep light and dark mode visually aligned unless a scoped task explicitly changes that rule.
-- Use the existing rounded-pill and rounded-card design system rather than introducing a parallel style language.
