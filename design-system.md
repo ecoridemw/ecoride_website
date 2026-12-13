@@ -23,7 +23,7 @@ The Ecoride website is a:
 - Server-first, SEO-sensitive, App Router-based website.
 - High-clarity, low-noise interface.
 - Rounded, elevated, color-led design system.
-- White-text dominant visual language.
+- High contrast on photographs, dark tour stages and light reading surfaces.
 - Mobile-first system with desktop expansion.
 
 The system is not meant to be generic SaaS UI. It should feel specific, grounded, bold, and operationally credible.
@@ -38,13 +38,13 @@ The interface should feel rooted in real transport use cases in Malawi. Copy, la
 
 The public site should default to React Server Components and semantic HTML. Client-side logic should be limited to genuine interactivity such as navigation menus or dropdowns.
 
-#### 1.3 Bold color identity
+#### 1.3 Audience color
 
-Every primary route has a strong single-color identity. Pages should feel immersive, not neutral.
+Home changes color with the selected audience. Use the rider, driver or corporate treatment to connect a portrait to its action. Service and policy pages use lighter surfaces for sustained reading.
 
-#### 1.4 White-text system
+#### 1.4 Text contrast
 
-Primary text should be white or white with opacity. Gray body text is not part of the visual system for primary surfaces.
+Use white over darkened portraits and dark tour backgrounds. Use slate text on light pages and the sticky white header. Preserve visible keyboard focus on every surface.
 
 #### 1.5 Rounded, elevated minimalism
 
@@ -104,7 +104,7 @@ Defined in `tailwind.config.ts`:
 
 | Token | Value | Usage |
 | --- | ---: | --- |
-| `brand.red` | `#f0453d` | Home and Drive route identity |
+| `brand.red` | `#f0453d` | Campaign punctuation and driver accents |
 | `brand.teal` | `#2c9c8e` | Ride route identity |
 | `brand.blue` | `#2196F3` | Corporate route identity |
 
@@ -121,31 +121,28 @@ Defined in `src/styles/variables.css`:
 | `--surface-muted` | `rgba(255, 255, 255, 0.08)` | Low-emphasis overlays |
 | `--surface-strong` | `rgba(255, 255, 255, 0.16)` | Stronger overlays |
 
-### 4.2 Route Surface Rules
+### 4.2 Route surfaces
 
-Route themes are applied through `pageThemes` in `src/config/site-content.ts` and injected into `public-layout.tsx` as `--page-color`.
+`PublicLayout` supplies `--page-color` and `--page-color-gradient` from `pageThemes`. Its light tone lets each section own its surface. Keep the default brand surface for views that opt into it. The campaign uses `--film` and `--shade` for contrast. The tour uses its own stage and signal colors.
 
-The `page-surface` class in `src/styles/main.css` creates the page background using a diagonal intensity treatment:
+| Audience | Stage | Signal |
+| --- | --- | --- |
+| Rider | `#082d2c` | `#80f4cd` |
+| Driver | `#391318` | `#ff9387` |
+| Corporate | `#0f214c` | `#a5d8ff` |
 
-```css
-linear-gradient(
-  135deg,
-  color-mix(in srgb, var(--page-color) 95%, black) 0%,
-  var(--page-color) 50%,
-  color-mix(in srgb, var(--page-color) 95%, black) 100%
-)
-```
-
-This yields the required subtle diagonal curve from slightly darker to full-color to slightly darker. That gradient behavior is part of the system and must not be replaced with flat fills unless intentionally re-scoped.
+Keep the values in [main.css](src/styles/main.css). Use the signal for the heading, next action and selector strip. Check the contrast of the action text against the signal.
 
 ### 4.3 Radius Tokens
 
-Defined in both `variables.css` and `tailwind.config.ts`:
+The CSS variables and Tailwind theme have distinct card values. Choose the utility used by the surrounding component.
 
 | Token | Value | Usage |
 | --- | ---: | --- |
 | `--radius-pill` / `rounded-pill` | `20px` | Buttons, pills, dropdown items, small chips |
-| `--radius-card` / `rounded-card` | `28px` | Cards, hero panels, surface blocks |
+| `--radius-card` | `12px` | CSS variable in variables.css |
+| `rounded-card` | `28px` | Tailwind card and media utility |
+| `rounded-full` | Half the short dimension | Main actions and circular arrows |
 
 ### 4.4 Layout Tokens
 
@@ -196,7 +193,7 @@ Defined in `src/styles/typography.css`:
 #### Body copy
 
 - Body copy should stay concise and scannable.
-- Primary marketing paragraphs should generally use `text-white/76` or equivalent secondary white-opacity.
+- Use light copy on dark stages and slate copy on light backgrounds.
 - Copy should be split into meaningful paragraphs rather than long blocks.
 
 #### Labels and eyebrows
@@ -235,13 +232,7 @@ Spacing should communicate hierarchy before decoration does. The site should fee
 
 ### 6.2 Container rhythm
 
-The standard public page shell uses:
-
-- `px-4` on mobile
-- `md:px-6`
-- `lg:px-8`
-
-This should remain the default route-level padding pattern unless a scoped component requires otherwise.
+Align the wordmark, main content, action controls and footer with `.story-width`. Its centered width is capped at 86rem and subtracts two `--story-gutter` values. The gutter scales with `clamp(1rem, 4.7vw, 4.5rem)`. Put edge-to-edge backgrounds outside this wrapper. Test both the resting header and the open menu after scrolling.
 
 ### 6.3 Section rhythm
 
@@ -279,71 +270,37 @@ Every public route should render inside `PublicLayout`, which is responsible for
 - Rendering the shared `SiteFooter`
 - Preserving the `page-surface` background system
 
-### 7.2 Header model
+### 7.2 Header
 
-The header is:
+The four campaign pages open with a white wordmark over photography. After 24px of scroll the sticky header becomes light with dark text. The other public pages start light. Use a fully rounded **Get the app** disclosure and an unobtrusive login link. At widths below `lg`, group navigation and downloads under the menu button. Keep the panel scrollable on short screens. Escape closes the panel and returns focus. Outside pointer or focus movement dismisses it.
 
-- Sticky
-- Transparent with blur
-- Route-aware via `pageKey`
-- Left anchored on the Ecoride wordmark
-- Centered for route-specific navigation
-- Right aligned for primary utility actions
+| Route | Header and footer app groups |
+| --- | --- |
+| /ride | Rider |
+| /drive | Driver |
+| Other public layouts, including /drive/payments | Rider and Driver |
 
-#### Header invariants
+Place the two black store actions side by side under each app name with Apple and Play marks and single-line store labels. Reserve large graphical badges for the campaign and app setup areas. Use the configured team contact action for Corporate.
 
-- Wordmark remains white.
-- Download Apps stays a white button with black text.
-- Login stays a white button with black text in the current resolved system.
-- Dropdown items use `rounded-pill` styling.
+### 7.3 Footer
 
-#### Mobile header behavior
+Keep the wordmark, Malawi attribution, social links, exploration links, app groups and contact details on a dark surface. Facebook, Instagram and X each have a decorative icon beside a readable name. Separate the legal navigation from these groups with a single rule. Let links wrap without horizontal scrolling.
 
-Below `768px`, the shared header follows these rules:
+### 7.4 Route treatments
 
-- The wordmark should shrink substantially on mobile to preserve horizontal space for the menu toggle. The current implementation reduces the logo width to roughly 40% of the desktop width.
-- The menu toggle should open a full-width panel directly beneath the sticky header rather than a floating side drawer.
-- Navigation groups belong at the top of that mobile panel.
-- Utility and download actions belong at the bottom of that mobile panel, separated from the navigation links by a divider.
-- The mobile panel may scroll vertically inside the viewport, but it must not introduce horizontal scrolling.
+| Journey | Visual hierarchy and behavior |
+| --- | --- |
+| Home | “A ride simplified” with the Ride passenger photo. Progress bars track the slide. The caption follows Ride, Drive and Corporate. |
+| Ride | Keep “Ride” on every slide. Give each selector its story title as an accessible name. Follow with booking, location and scheduling help. |
+| Drive | A single portrait leads to the Driver tour, registration and payout guidance. Identify sample earnings as fictional. |
+| Corporate | A single portrait leads to team contact. In “Corporate - in Ecoride Rider”, link only the app name to /ride. Keep the link together on narrow screens. |
+| About | Put the Blantyre office and contact options first. Preserve all six fragment targets. |
+| Driver payments | Display the 1–3 minute processing time prominently. Connect ride completion, dispatch and provider arrival in a vertical list below 48rem and a horizontal row from 48rem. Show cash separately and pair video with written setup. |
+| Account deletion | Use calm amber highlights, separate app instructions and clear warnings. Distinguish recoverable choices from immediate Driver deletion. Keep retention details and support reachable. |
 
-### 7.3 Footer model
+### 7.5 Legal reading layout
 
-The footer is a shared informational structure, not a marketing experiment zone.
-
-It should always support:
-
-- Brand statement
-- Contact information
-- Route-level exploration links
-- Public connection/download access
-
-### 7.4 Route identity model
-
-Each route has its own identity but must still feel like the same system.
-
-| Route | Surface identity | Narrative role |
-| --- | --- | --- |
-| Home | Red | Brand entry and route selection |
-| Ride | Teal | Safety, confidence, convenience |
-| Drive | Red | Earning, readiness, support |
-| Corporate | Blue | Pricing clarity, oversight, sustainability |
-| About | Red | Platform explanation and anchored narrative |
-| Account | Warning orange | Caution, compliance, and account-guidance flows |
-
-Delete-me and similar caution/compliance routes may use a dedicated branded warning surface derived from the rider-app `warningOrange` token when the route needs stronger action awareness than the standard public routes.
-These routes should still keep their information structure disciplined: direct copy on the page surface first, cards only where grouping materially improves comparison or scanability.
-
-### 7.5 Legal document layout
-
-Legal routes under About may adopt a light-surface reading layout instead of the saturated brand-surface treatment used by the main marketing routes.
-
-Legal layout rules:
-
-- The left rail presents the local legal context, route selector, and in-page heading index.
-- The left rail may scroll independently on desktop if its content exceeds the available viewport height.
-- The right column remains the primary reading surface and scrolls with the page.
-- Metadata rows such as Effective Date and Last Updated should be presented as simple structured text, not elevated cards, unless the legal page introduces a materially different information hierarchy.
+Use blue for Terms and teal for Privacy. Place the document switcher, title and dates above the outline. The active link exposes `aria-current="page"`. Below `lg`, use a native Contents disclosure. On larger screens keep the outline sticky and independently scrollable. Preserve article text, semantic lists, section IDs, links back to `#document` and account help. The article scrolls with the page.
 
 ---
 
@@ -424,7 +381,7 @@ Responsibilities:
 
 ### 9.1 Surface language
 
-The site uses translucent, elevated surfaces over saturated route backgrounds.
+Use open layouts on reading pages. Reserve translucent surfaces for components on saturated backgrounds.
 
 `surface-card` currently provides:
 
@@ -467,14 +424,16 @@ Imagery should support clarity, route identity, and credibility. It must not ove
 - SVGs may be used as static public assets where appropriate.
 - Decorative imagery should reinforce the route narrative.
 - Media should always preserve layout stability.
-- Above-fold logos and hero imagery use `loading="eager"`; the main Home and Corporate hero images also use `fetchPriority="high"`. Only the first two screenshots in the Ride and Drive hero galleries load eagerly. Lower-page galleries and footer images remain lazy.
-- The Home hero starts in its final layout, without a timer that hides the image or shifts the headline after first paint. Image dimensions must match the source aspect ratio.
+- Load the header logo and first campaign photo eagerly. Give the first photo high fetch priority and lazy-load later photos and product screens.
+- Keep the first heading and action available at first paint. Use Plus Jakarta Sans 800, a coral full stop and a contrast overlay. On mobile, position the subject above the copy.
 
-### 10.3 Current illustration direction
+### 10.3 Product walkthroughs
 
-- The corporate route uses a desktop-only hero illustration.
-- Illustration treatment should remain tasteful and secondary to the headline.
-- On small screens, imagery may be hidden if it improves clarity and hierarchy.
+Use privacy-checked WebP captures with descriptive alt text. The current phone leads and the next phone sits behind it. On hover-capable fine pointers only, bring the hovered phone forward at 1.1×. Keep the other frame at its original scale. Avoid clipping at either end and preserve touch scrolling.
+
+Keep the tour title and arrow controls together. Omit the rule below the title and the fractional counter above the step. Keep the numbered selector strip, Next step and Start again. Use manual progression with polite announcements. Honor reduced motion and keep the first step and remaining instructions readable without scripts.
+
+See the [journey examples](design-changes.md) and [capture checks](docs/testing/website-layout.md).
 
 ---
 
@@ -488,6 +447,7 @@ Content should be centralized in:
 
 - `src/config/site-content.ts`
 - `src/config/app-settings.ts`
+- `src/config/app-tours.ts` and `src/config/stories.ts`
 
 This enables:
 
@@ -541,7 +501,7 @@ When adapting a section for smaller screens, prioritize in this order:
 ### 12.3 Responsive heuristics
 
 - Hide non-essential illustration if it compromises hierarchy on mobile.
-- Center hero content on mobile when the layout shifts from split to stacked.
+- Keep the campaign headline left aligned and give the portrait room above it.
 - Collapse multi-column card grids cleanly before content becomes cramped.
 - Maintain touch-friendly hit areas for buttons and nav items.
 
@@ -651,7 +611,7 @@ You must verify:
 ### Do
 
 - Use route color identities intentionally.
-- Use white and white-opacity text for public surfaces.
+- Choose text color for the local surface.
 - Keep buttons rounded and bold.
 - Keep cards elevated and restrained.
 - Keep copy short, specific, and useful.
@@ -660,7 +620,7 @@ You must verify:
 
 ### Do not
 
-- Introduce gray body text on primary route surfaces.
+- Place low-contrast body text on photographs.
 - Add one-off component styles when a shared token already exists.
 - Flatten the system into colorless SaaS patterns.
 - Overload pages with dense text blocks.
@@ -705,7 +665,7 @@ Before shipping public-site changes, verify:
 - Buttons still match the shared CTA system.
 - Header and footer remain route-consistent.
 - Route colors still map correctly.
-- White-text hierarchy remains intact.
+- Heading and body contrast hold on both light and dark surfaces.
 - Card elevation still feels restrained.
 - Mobile spacing and hierarchy remain readable.
 - Internal links still support meaningful user and crawler pathways.
@@ -721,13 +681,9 @@ These decisions are considered active and settled unless intentionally changed:
 - Next.js App Router is the rendering foundation.
 - The site is server-first and SEO-sensitive.
 - Rounded UI is the chosen direction.
-- Buttons and dropdowns use `20px` pill radii.
-- Cards use a larger rounded radius and restrained elevation.
-- Home and Drive use red route identity.
-- Ride uses teal route identity.
-- Corporate uses blue route identity.
-- Light and dark mode should remain visually aligned.
-- Marketing content should be config-driven wherever practical.
+- Campaign actions and disclosure triggers are fully rounded. Compact store buttons retain their rounded rectangular shape.
+- Use audience color on photographic campaigns and product tours. Guide and document pages prioritize reading contrast.
+- Use shared sources for repeated app links and steps. Keep page-specific copy with its route view.
 
 ---
 
@@ -736,7 +692,3 @@ These decisions are considered active and settled unless intentionally changed:
 If a future change improves one page but weakens the system, the change is incomplete.
 
 The Ecoride design system should optimize for route-specific strength and system-wide consistency at the same time.
-
-## Photographic introductions and product tours
-
-The approved campaign replaces the previous gallery and hero rules on Home, Ride, Drive and Corporate. Use Plus Jakarta Sans at weight 800 with fluid display sizes, a full-width portrait, a contrast scrim and a coral full stop. Keep faces clear of the headline and reframe above the copy on small screens. Use the shared content width, campaign gutter and easing tokens. Manual story changes keep store actions stable while someone reads. Show both stores with their official badges. Keep marketing photos separate from real, privacy-checked product captures. Use perspective only for secondary screens. Honour reduced motion and provide a readable server-rendered first step.
