@@ -17,7 +17,7 @@ The header menu uses compact store graphics with one row per app. The footer off
 | [Corporate](docs/ideas/corporate.jpg) | Find a company, review its policy and choose a company ride. The walkthrough heading links Ecoride Rider to the Ride page. |
 | [About](src/page-views/about-page.tsx) | Find the Blantyre office, open a map, call or follow one of six anchored sections. |
 
-The walkthroughs replace the proposed scrolling gallery with manual steps. Arrows and direct selectors stay available. The heading divider and duplicate fraction are gone. Hovering a phone brings that phone forward at 1.1×. Reduced motion preserves the selected screen and copy. Without scripting, visitors can read the remaining instructions as a list.
+The walkthroughs replace the proposed scrolling gallery with manual steps. Arrows and direct selectors stay available. The heading divider and duplicate fraction are gone. On devices with a fine pointer and hover support, the phone under the pointer comes forward at 1.1×. Touch-only layouts keep both frames at their resting sizes. Reduced motion preserves the selected screen and copy. Without scripting, visitors can read the remaining instructions as a list.
 
 ## Managing payments and access
 
