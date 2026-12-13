@@ -5,11 +5,11 @@ import { SiteTitleIcon } from "@/icons";
 
 export const SiteFooter = () => (
   <footer className="bg-slate-950 text-white">
-    <div className="mx-auto max-w-content-wide px-4 py-12 md:px-6 lg:px-8 lg:py-20 [&_a:hover]:underline [&_a]:underline-offset-4">
+    <div className="story-width py-12 lg:py-20 [&_a:hover]:underline [&_a]:underline-offset-4">
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
         <div>
           <Link href="/" aria-label="Ecoride home">
-            <SiteTitleIcon className="w-36 md:w-44" />
+            <SiteTitleIcon className="-ml-1.5 w-36 md:w-44" />
           </Link>
           <p className="mt-4 text-white/80">Made in Malawi.</p>
           <div className="mt-4 flex gap-5 text-sm">

@@ -206,10 +206,6 @@
   border-radius: 50%;
   background: currentColor;
 }
-header:has(+ main .campaign) > div {
-  width: min(var(--content-max-width), 100% - 2 * var(--story-gutter));
-  padding-inline: 0;
-}
 .story-controls {
   inset-inline: 0;
 }

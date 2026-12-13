@@ -69,13 +69,13 @@ export const IndexHeader = ({ overlay }: { overlay: boolean }) => {
           : "bg-white/95 text-slate-950 shadow-sm backdrop-blur-xl",
       )}
     >
-      <div className="relative mx-auto flex h-20 max-w-content-wide items-center justify-between px-4 md:px-6 lg:grid lg:h-24 lg:grid-cols-[1fr_auto_1fr] lg:px-8">
+      <div className="story-width relative flex h-20 items-center justify-between lg:grid lg:h-24 lg:grid-cols-[1fr_auto_1fr]">
         <Link
           href="/"
           aria-label="Ecoride home"
           className="flex min-h-11 w-fit items-center"
         >
-          <Logo loading="eager" className="-ml-1 w-32 md:w-40" />
+          <Logo loading="eager" className="-ml-1 w-32 md:-ml-1.5 md:w-40" />
         </Link>
         <nav
           aria-label="Main"
@@ -121,7 +121,7 @@ export const IndexHeader = ({ overlay }: { overlay: boolean }) => {
               </span>
             </summary>
             <div
-              className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-card bg-white px-6 pb-6 text-slate-950 shadow-float lg:right-8 lg:left-auto lg:w-80 lg:rounded-pill"
+              className="absolute inset-x-0 top-full max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-b-card bg-white px-6 pb-6 text-slate-950 shadow-float lg:right-0 lg:left-auto lg:w-80 lg:rounded-pill"
               onClick={(event) => {
                 if (
                   event.target instanceof Element &&
