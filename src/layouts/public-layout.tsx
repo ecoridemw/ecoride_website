@@ -30,22 +30,12 @@ export const PublicLayout = ({
   // the main div is the page surface
   return (
     <div
-      // Removed the background image classes from here, added 'relative' and 'z-0' base
       className={cn(
         "relative z-0 min-h-screen",
         tone === "light" ? "page-surface-light" : "page-surface",
       )}
       style={pageStyle}
     >
-      {/* Background Image Layer - ONLY renders on home page */}
-      {pageKey === "home" && (
-        <div
-          // Replaced bg-cover and bg-center with animate-drift-bg
-          className="pointer-events-none fixed inset-0 -z-10 bg-[url('/hero-bg-light.webp')] bg-no-repeat opacity-20 animate-drift-bg"
-          aria-hidden="true"
-        />
-      )}
-
       <IndexHeader overlay={overlayHeader} />
       <main>{children}</main>
       <SiteFooter />
