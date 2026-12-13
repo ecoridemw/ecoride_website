@@ -31,7 +31,6 @@ interface MarketingCardProps {
 
 // site-wide usable component
 export const MarketingCard = ({
-  eyebrow,
   title,
   description,
   bullets,
