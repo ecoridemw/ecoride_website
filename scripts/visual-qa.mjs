@@ -277,6 +277,23 @@ try {
             ),
           ),
         );
+        if (route === "/") {
+          assert.equal(
+            await page.$eval(".campaign h1", (heading) =>
+              heading.innerText.replace(/\s+/g, " ").trim(),
+            ),
+            "A ride simplified",
+          );
+        }
+        assert.equal(
+          await page.$eval(
+            "#tour h2",
+            (heading) =>
+              getComputedStyle(heading.parentElement).borderBottomWidth,
+          ),
+          "0px",
+          route + " tour heading divider",
+        );
         const steps = screens[route];
         assert.ok(metrics.lazy >= steps.length);
         assert.equal(
@@ -513,6 +530,11 @@ try {
         await page.waitForSelector(
           '.phone[data-position=current] img[src$="/' + name + '.webp"]',
           { timeout: 4000 },
+        );
+        assert.doesNotMatch(
+          await page.$eval("#tour .story-copy", (copy) => copy.innerText),
+          /\b\d+\s*\/\s*\d+\b/,
+          route + " tour counter on " + name,
         );
         await page.$eval(".phone[data-position=current] img", (el) =>
           el.decode(),

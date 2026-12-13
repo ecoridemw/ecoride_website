@@ -42,7 +42,7 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
       data-audience={audience}
     >
       <div className="story-width">
-        <div className="flex items-center justify-between border-b border-white/25 py-5 lg:py-8">
+        <div className="flex items-center justify-between py-5 lg:py-8">
           <h2 className="text-xl font-bold md:text-3xl">{label}</h2>
           <div className="tour-actions">
             <StepArrows label="step" move={move} />
@@ -51,10 +51,7 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
         <div className="grid items-center gap-6 py-8 md:grid-cols-2 lg:py-14">
           <div aria-live="polite" aria-atomic="true">
             <div key={step.screen} className="story-copy">
-              <span className="font-bold tabular-nums text-[var(--signal)]">
-                0{active + 1} &nbsp; / &nbsp; 0{steps.length}
-              </span>
-              <h3 className="story-heading mt-3 text-[var(--signal)]">
+              <h3 className="story-heading text-[var(--signal)]">
                 {step.heading}
               </h3>
               <p className="mt-5">{step.copy}</p>

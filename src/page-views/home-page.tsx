@@ -14,7 +14,7 @@ export const HomePage = () => (
         {
           photo: "rider",
           audience: "rider",
-          title: ["Malawi,", "let’s ride"],
+          title: ["A ride", "simplified"],
           text: "Book a ride, choose how to pay and share your trip with the people you trust.",
         },
         driverStory,
