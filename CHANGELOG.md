@@ -26,6 +26,8 @@ The last four-part version was [1.0.4.6](.commits/1.0.4.6.txt). The dependency r
 | [1.04.094](.commits/1.04.094.md) | [Browser regression guide](docs/testing/website-layout.md) |
 | [1.04.095](.commits/1.04.095.md) | This release index |
 
+The [README](README.md) follows this index in build 1.04.096. Its version badge points to the current release note.
+
 ## Historical entries
 
 ## [1.0.1] - 2026-06-07
