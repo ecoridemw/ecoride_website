@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { version } from "../../../package.json";
 import { appSettings, type DownloadApp } from "@/config/app-settings";
 import { headerNavigation } from "@/config/site-content";
 import { FacebookIcon, InstagramIcon, SiteTitleIcon, XIcon } from "@/icons";
@@ -87,6 +88,9 @@ export const SiteFooter = ({ apps }: { apps: DownloadApp[] }) => (
         <Link href="/about/terms">Terms</Link>
         <Link href="/about/privacy-policy">Privacy policy</Link>
         <Link href="/ecoride-user/delete-me">Account deletion</Link>
+        <small className="basis-full whitespace-nowrap text-sm tabular-nums text-white/65 sm:ml-auto sm:basis-auto">
+          Website v{version}
+        </small>
       </nav>
     </div>
   </footer>
