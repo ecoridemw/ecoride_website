@@ -24,14 +24,6 @@ const legalPages = [
   },
 ] as const;
 
-const currentLegalPageBySlug: Record<
-  LegalDocumentSlug,
-  (typeof legalPages)[number]
-> = {
-  terms: legalPages[0],
-  "privacy-policy": legalPages[1],
-};
-
 const renderInlineNodes = (nodes: LegalInlineNode[]) =>
   nodes.map((node, index) => {
     if (node.type === "strong") {
@@ -96,7 +88,7 @@ const renderBlock = (block: LegalBlock, index: number) => {
     if (block.level === 2) {
       return (
         <h2
-          className="scroll-mt-28 text-xl font-semibold tracking-[-0.04em] text-slate-950 sm:text-3xl"
+          className="section-anchor border-t border-slate-950/15 pt-10 text-2xl font-extrabold text-slate-950 first:border-0 first:pt-0 sm:text-4xl"
           id={block.id}
           key={block.id}
         >
@@ -107,7 +99,7 @@ const renderBlock = (block: LegalBlock, index: number) => {
 
     return (
       <h3
-        className="scroll-mt-28 text-base font-semibold tracking-[-0.03em] text-slate-900 sm:text-xl"
+        className="section-anchor pt-4 text-xl font-bold text-slate-950 sm:text-2xl"
         id={block.id}
         key={block.id}
       >
@@ -122,11 +114,11 @@ const renderBlock = (block: LegalBlock, index: number) => {
         <ul className="space-y-3" key={`list-${index}`}>
           {block.items.map((item, itemIndex) => (
             <li
-              className="flex gap-3 text-sm leading-7 text-slate-700 md:text-base"
+              className="flex gap-3 min-w-0 leading-7 text-slate-700 md:text-lg md:leading-8"
               key={`bullet-${itemIndex}`}
             >
-              <span className="mt-3 h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500" />
-              <span>{renderInlineNodes(item.content)}</span>
+              <span className="mt-3 size-2 shrink-0 rounded-full bg-[var(--signal)]" />
+              <span className="min-w-0">{renderInlineNodes(item.content)}</span>
             </li>
           ))}
         </ul>
@@ -137,13 +129,13 @@ const renderBlock = (block: LegalBlock, index: number) => {
       <ol className="space-y-3" key={`list-${index}`}>
         {block.items.map((item, itemIndex) => (
           <li
-            className="flex gap-3 text-sm leading-7 text-slate-700 md:text-base"
+            className="flex gap-3 min-w-0 leading-7 text-slate-700 md:text-lg md:leading-8"
             key={`ordered-${itemIndex}`}
           >
             <span className="w-9 shrink-0 font-semibold text-slate-500">
               {item.marker}
             </span>
-            <span>{renderInlineNodes(item.content)}</span>
+            <span className="min-w-0">{renderInlineNodes(item.content)}</span>
           </li>
         ))}
       </ol>
@@ -153,7 +145,7 @@ const renderBlock = (block: LegalBlock, index: number) => {
   return (
     <p
       className={cn(
-        "text-sm leading-7 text-slate-700 md:text-base",
+        "min-w-0 leading-7 text-slate-700 md:text-lg md:leading-8",
         block.isLabel &&
           "text-sm font-semibold uppercase tracking-[0.24em] text-slate-500",
         block.isEmphasis && "font-semibold text-slate-900",
@@ -166,108 +158,104 @@ const renderBlock = (block: LegalBlock, index: number) => {
 };
 
 export const LegalDocumentView = ({ document, slug }: LegalDocumentProps) => {
-  const currentLegalPage = currentLegalPageBySlug[slug];
+  const privacy = slug === "privacy-policy";
+  const outline = (
+    <nav aria-label="Document sections" className="grid">
+      {document.headings.map(({ id, level, text }) => (
+        <a
+          key={id}
+          href={`#${id}`}
+          className={cn(
+            "flex min-h-11 items-center py-2 text-sm leading-6 underline-offset-4 hover:underline",
+            level === 3
+              ? "border-l border-slate-300 pl-4 text-slate-600"
+              : "font-bold",
+          )}
+        >
+          {text}
+        </a>
+      ))}
+    </nav>
+  );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,280px)_minmax(0,1fr)] lg:items-start">
-      <aside className="lg:sticky lg:top-2 lg:max-h-[calc(100vh-8rem)] lg:overflow-hidden">
-        <div className="surface-card-light border border-slate-150 rounded-[var(--radius-card)] p-6 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:overscroll-contain">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-slate-500">
-            About
-          </p>
-          <p className="mt-4 text-xl font-semibold tracking-[-0.05em] text-slate-950 sm:text-2xl">
-            Legal
-          </p>
-          <p className="mt-3 text-[13px] leading-6 text-slate-600 sm:text-sm sm:leading-7">
-            Read the policies that govern how Ecoride handles service access,
-            personal data, and essential user protections.
-          </p>
-
-          <details className="mt-6 group">
-            <summary className="flex cursor-pointer list-none items-center justify-between rounded-pill border border-slate-900/10 bg-white px-4 py-3 text-sm font-medium text-slate-900 transition hover:border-slate-900/18">
-              <span>{currentLegalPage.label}</span>
-              <ChevronDownIcon className="h-4 w-4 text-slate-500 transition group-open:rotate-180" />
-            </summary>
-
-            <div className="mt-2 grid gap-2 rounded-[24px] border border-slate-900/10 bg-white p-2">
-              {legalPages.map((page) => (
-                <Link
-                  className={cn(
-                    "rounded-pill px-4 py-3 text-sm font-medium transition",
-                    page.slug === slug
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-700 hover:bg-slate-900/5 hover:text-slate-950",
-                  )}
-                  href={page.href}
-                  key={page.href}
-                >
-                  {page.label}
-                </Link>
-              ))}
-            </div>
-          </details>
-
-          {document.headings.length > 0 ? (
-            <div className="mt-8 border-t border-slate-900/10 pt-6">
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500">
-                On This Page
-              </p>
-              <div className="mt-4 grid gap-2">
-                {document.headings.map((heading) => (
-                  <a
-                    className={cn(
-                      "text-[13px] leading-5 text-slate-600 transition hover:text-slate-950 sm:text-sm sm:leading-6",
-                      heading.level === 3 && "pl-4 text-[13px]",
-                    )}
-                    href={`#${heading.id}`}
-                    key={heading.id}
-                  >
-                    {heading.text}
-                  </a>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </div>
-      </aside>
-
-      {/* articles here, added break words to prevent transition overflows */}
-      <article className="min-w-0 break-words transition rounded-[var(--radius-card)] border border-white/90 bg-white p-4 shadow-[0_24px_72px_rgba(15,23,42,0.08)] sm:p-8 lg:p-10">
-        <div className="border-b border-slate-900/10 pb-4">
-          {/* <Link className="text-sm font-medium text-slate-500 transition hover:text-slate-900" href="/about">
-            Back to About
-          </Link> */}
-          <h1 className="text-3xl font-semibold tracking-[-0.06em] text-slate-950 sm:text-5xl">
-            {renderInlineNodes(document.title)}
-          </h1>
-
-          {document.meta.length > 0 ? (
-            <div className="mt-6 flex flex-col gap-4 border-t border-slate-900/10 pt-5 sm:flex-row sm:items-start sm:justify-between">
-              {document.meta.map((item, index) => (
-                <div
-                  className={cn(
-                    "min-w-0",
-                    index === document.meta.length - 1 &&
-                      "sm:ml-auto sm:text-right",
-                  )}
-                  key={item.label}
-                >
-                  <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
+    <div
+      className={cn(
+        "text-slate-950",
+        privacy
+          ? "[--signal:var(--bg-color-ride)]"
+          : "[--signal:var(--bg-color-blue)]",
+      )}
+    >
+      <div
+        id="document"
+        className={cn("section-anchor", privacy ? "bg-teal-50" : "bg-blue-50")}
+      >
+        <div className="story-width py-8 md:py-14">
+          <nav aria-label="Legal documents" className="flex gap-7">
+            {legalPages.map((page) => (
+              <Link
+                href={page.href}
+                key={page.slug}
+                aria-current={slug === page.slug ? "page" : undefined}
+                className="inline-flex min-h-11 items-center border-b-4 border-transparent font-bold text-slate-600 hover:text-slate-950 aria-[current=page]:border-[var(--signal)] aria-[current=page]:text-slate-950"
+              >
+                {page.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-7 flex flex-wrap items-end justify-between gap-6 md:mt-10">
+            <h1 className="story-heading text-balance">
+              {renderInlineNodes(document.title)}
+            </h1>
+            <dl className="flex flex-wrap gap-6 md:gap-10">
+              {document.meta.map((item) => (
+                <div key={item.label}>
+                  <dt className="text-sm font-medium text-slate-600">
                     {item.label}
-                  </p>
-                  <p className="mt-2 text-sm font-medium text-slate-900">
+                  </dt>
+                  <dd className="mt-1 font-bold tabular-nums">
                     {renderInlineNodes(item.value)}
-                  </p>
+                  </dd>
                 </div>
               ))}
+            </dl>
+          </div>
+        </div>
+      </div>
+      <div className="story-width grid items-start gap-8 pb-20 pt-5 lg:grid-cols-[1fr_2.4fr] lg:gap-16 lg:pt-14">
+        <aside className="min-w-0 lg:sticky lg:top-28">
+          <details className="group border-b border-slate-950/20 lg:hidden">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between font-bold">
+              Contents
+              <ChevronDownIcon className="size-5 group-open:rotate-180" />
+            </summary>
+            {outline}
+          </details>
+          <div className="hidden lg:block">
+            <h2 className="mb-4 text-2xl font-extrabold">Contents</h2>
+            <div className="max-h-[calc(100dvh-12rem)] overflow-y-auto pr-4">
+              {outline}
             </div>
-          ) : null}
+          </div>
+        </aside>
+        <div className="min-w-0 max-w-3xl">
+          <article className="space-y-5 [overflow-wrap:anywhere]">
+            {document.blocks.map((block, index) => renderBlock(block, index))}
+          </article>
+          <div className="mt-12 flex flex-wrap justify-between gap-3 border-t border-slate-950/20 pt-6 font-semibold underline underline-offset-4">
+            <a href="#document" className="inline-flex min-h-11 items-center">
+              Back to top
+            </a>
+            <Link
+              href="/ecoride-user/delete-me"
+              className="inline-flex min-h-11 items-center"
+            >
+              Account deletion help
+            </Link>
+          </div>
         </div>
-
-        <div className="mt-8 space-y-4">
-          {document.blocks.map((block, index) => renderBlock(block, index))}
-        </div>
-      </article>
+      </div>
     </div>
   );
 };
