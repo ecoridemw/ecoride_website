@@ -102,6 +102,37 @@ async function checkGutters(page, route) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 
+async function checkPhoneHover(page) {
+  const widths = () =>
+    page.$$eval('.phone:not([data-position="away"])', (phones) =>
+      phones.map((phone) => phone.getBoundingClientRect().width),
+    );
+  const settle = () =>
+    page.waitForFunction(() =>
+      [...document.querySelectorAll(".phone-stage, .phone")].every(
+        (element) => !element.getAnimations().length,
+      ),
+    );
+  await page.mouse.move(0, 0);
+  await settle();
+  const resting = await widths();
+  assert.equal(resting.length, 2);
+  for (const [index, position] of ["current", "next"].entries()) {
+    const selector = '.phone[data-position="' + position + '"]';
+    await page.hover(selector);
+    await settle();
+    const hovered = await widths();
+    assert.ok(
+      Math.abs(hovered[index] / resting[index] - 1.1) < 0.02,
+      position + " zoom",
+    );
+    assert.equal(hovered[1 - index], resting[1 - index]);
+    await page.mouse.move(0, 0);
+    await settle();
+    assert.deepEqual(await widths(), resting);
+  }
+}
+
 async function jumpToSection(page, selector) {
   // Do not start a second smooth scroll to a distant link while testing its target.
   const hash = await page.$eval(selector, (link) => {
@@ -578,6 +609,7 @@ try {
         );
       };
       await current(steps[0]);
+      if (!reduced) await checkPhoneHover(page);
       const buttons = await page.$$(
         "#tour button[aria-current], #tour button.group",
       );

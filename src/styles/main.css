@@ -314,11 +314,6 @@
     }
   }
 }
-@media (width < 48rem) {
-  .phone {
-    width: min(44vw, 12rem);
-  }
-}
 .phone-stage {
   display: grid;
   place-items: center;
@@ -342,21 +337,38 @@
 .phone {
   grid-area: 1/1;
   position: relative;
-  width: clamp(11rem, 20vw, 19rem);
+  width: min(20vw, 19rem);
   opacity: 0;
   transform: translateX(-65%) rotateY(35deg) rotate(-14deg) scale(0.75);
   pointer-events: none;
 }
+@media (width < 48rem) {
+  .phone {
+    width: min(40vw, 11rem);
+  }
+}
 .phone[data-position="next"] {
   opacity: 0.84;
-  transform: translateX(55%) rotateY(-22deg) rotate(11deg) scale(0.89);
+  transform: translateX(55%) rotateY(-22deg) rotate(11deg) scale(0.89)
+    scale(var(--phone-zoom, 1));
   z-index: 1;
 }
 .phone[data-position="current"] {
   opacity: 1;
   z-index: 2;
-  transform: translateX(-23%) rotateY(5deg) rotate(-4deg);
+  transform: translateX(-23%) rotateY(5deg) rotate(-4deg)
+    scale(var(--phone-zoom, 1));
   filter: drop-shadow(0 1rem 1rem #0006);
+}
+@media (hover: hover) and (pointer: fine) {
+  .phone:is([data-position="current"], [data-position="next"]) {
+    pointer-events: auto;
+  }
+  .phone[data-position]:hover {
+    --phone-zoom: 1.1;
+    z-index: 3;
+    opacity: 1;
+  }
 }
 .tap {
   position: absolute;
