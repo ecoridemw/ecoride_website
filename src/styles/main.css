@@ -405,3 +405,50 @@
   --signal: #a5d8ff;
   --stage: #0f214c;
 }
+
+/* Connect the three payout milestones, keeping the full path visible without motion. */
+.payout-track li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.75rem;
+  left: 1.75rem;
+  height: 100%;
+  width: 2px;
+  background: var(--bg-color-primary);
+}
+
+@media (width >= 48rem) {
+  .payout-track li:not(:last-child)::before {
+    height: 2px;
+    width: 100%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .payout-track {
+      view-timeline-name: --payout;
+    }
+    .payout-track li:not(:last-child)::before {
+      transform-origin: top left;
+      animation: connect-payout linear both;
+      animation-timeline: --payout;
+      animation-range: entry 0% entry 50%;
+    }
+    .payout-track li:nth-child(2)::before {
+      animation-range: entry 50% entry 100%;
+    }
+    @keyframes connect-payout {
+      from {
+        transform: scaleY(0);
+      }
+    }
+    @media (width >= 48rem) {
+      @keyframes connect-payout {
+        from {
+          transform: scaleX(0);
+        }
+      }
+    }
+  }
+}

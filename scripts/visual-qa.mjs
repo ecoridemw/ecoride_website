@@ -346,6 +346,27 @@ try {
         assert.ok(await page.$('main a[href^="mailto:"]'));
       }
       if (route === "/drive/payments") {
+        const flow = await page.$eval(
+          "#payout-flow",
+          (section) => section.innerText,
+        );
+        assert.match(flow, /1–3 minutes/);
+        assert.doesNotMatch(flow, /payout window/i);
+        assert.equal((await page.$$("#payout-flow li")).length, 3);
+        for (const selector of [
+          'main a[href="#payout-methods"]',
+          "header summary",
+        ]) {
+          assert.ok(
+            await page.$eval(
+              selector,
+              (control) =>
+                parseFloat(getComputedStyle(control).borderTopLeftRadius) >=
+                control.offsetHeight / 2,
+            ),
+            selector + " has pill ends",
+          );
+        }
         assert.deepEqual(
           await page.$$eval("main .stores a", (links) =>
             links.map((link) => link.href),
