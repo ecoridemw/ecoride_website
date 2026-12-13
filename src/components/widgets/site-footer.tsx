@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { appSettings } from "@/config/app-settings";
+import { appSettings, type DownloadApp } from "@/config/app-settings";
 import { headerNavigation } from "@/config/site-content";
 import { FacebookIcon, InstagramIcon, SiteTitleIcon, XIcon } from "@/icons";
 
@@ -9,7 +9,7 @@ const socialIcons = {
   X: XIcon,
 };
 
-export const SiteFooter = () => (
+export const SiteFooter = ({ apps }: { apps: DownloadApp[] }) => (
   <footer className="bg-slate-950 text-white">
     <div className="story-width py-12 lg:py-20 [&_a:hover]:underline [&_a]:underline-offset-4">
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
@@ -46,7 +46,7 @@ export const SiteFooter = () => (
           <Link href="/drive/payments">Driver payments</Link>
         </nav>
         <div className="grid content-start gap-4">
-          {Object.values(appSettings.downloadLinks).map((app) => (
+          {apps.map((app) => (
             <div key={app.label}>
               <p className="font-bold">{app.label} app</p>
               <div className="mt-2 flex flex-wrap gap-x-4 text-sm text-white/80">

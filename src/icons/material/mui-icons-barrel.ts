@@ -18,3 +18,4 @@ export { default as EcorideSuperAdminIcon } from "@mui/icons-material/Supervisor
 export { default as FacebookIcon } from "@mui/icons-material/Facebook";
 export { default as InstagramIcon } from "@mui/icons-material/Instagram";
 export { default as XIcon } from "@mui/icons-material/X";
+export { default as AppleIcon } from "@mui/icons-material/Apple";

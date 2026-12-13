@@ -44,6 +44,70 @@ assert.deepEqual(stores, [
   "https://apps.apple.com/za/app/ecoride-driver/id6765518718",
   "https://play.google.com/store/apps/details?id=com.computemore.ecoridedriver",
 ]);
+async function checkDownloads(page, route) {
+  const apps =
+    route === "/ride"
+      ? ["Rider"]
+      : route === "/drive"
+        ? ["Driver"]
+        : ["Rider", "Driver"];
+  const expected = apps.flatMap((app) =>
+    app === "Rider" ? stores.slice(0, 2) : stores.slice(2),
+  );
+  const footer = await page.$$eval("footer a", (links) =>
+    links.map((a) => a.href),
+  );
+  assert.deepEqual(
+    footer.filter((url) => stores.includes(url)),
+    expected,
+    route + " footer downloads",
+  );
+
+  await page.click("header summary");
+  await page.waitForSelector("header details[open]");
+  const buttons = await page.$$eval("header details a[aria-label]", (links) =>
+    links.map((link) => {
+      const { top, left, right, height } = link.getBoundingClientRect();
+      return {
+        name: link.getAttribute("aria-label"),
+        href: link.href,
+        top,
+        left,
+        right,
+        icon: Boolean(
+          link.querySelector('svg[aria-hidden="true"]')?.getBoundingClientRect()
+            .width,
+        ),
+        fits:
+          height >= 44 &&
+          left >= 0 &&
+          right <= innerWidth &&
+          link.scrollWidth <= link.clientWidth &&
+          getComputedStyle(link).whiteSpace === "nowrap",
+      };
+    }),
+  );
+  assert.deepEqual(
+    buttons.map((b) => b.href),
+    expected,
+    route + " menu destinations",
+  );
+  assert.deepEqual(
+    buttons.map((b) => b.name),
+    apps.flatMap((app) => [app + " on the App Store", app + " on Google Play"]),
+  );
+  assert.ok(
+    buttons.every((b) => b.icon && b.fits),
+    route + " compact buttons",
+  );
+  for (let i = 0; i < buttons.length; i += 2) {
+    assert.equal(buttons[i].top, buttons[i + 1].top, route + " store row");
+    assert.ok(buttons[i].right < buttons[i + 1].left);
+  }
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("header details:not([open])");
+}
+
 async function checkGutters(page, route) {
   for (const scroll of [0, 160]) {
     const edges = await page.evaluate(async (scroll) => {
@@ -139,9 +203,22 @@ async function jumpToSection(page, selector) {
     link.focus({ preventScroll: true });
     return link.hash;
   });
+  // Chrome can report the final pixel before smooth scrolling has finished.
+  const scroll = await page.evaluateHandle(() => {
+    const state = { ended: false };
+    document.addEventListener(
+      "scrollend",
+      () => {
+        state.ended = true;
+      },
+      { once: true },
+    );
+    return state;
+  });
   await page.keyboard.press("Enter");
   await page.waitForFunction(
-    (hash) => {
+    (hash, scroll) => {
+      if (!scroll.ended) return false;
       const target = document.getElementById(hash.slice(1));
       if (!target || location.hash !== hash) return false;
       const { top } = target.getBoundingClientRect();
@@ -161,7 +238,9 @@ async function jumpToSection(page, selector) {
     },
     { timeout: 5000 },
     hash,
+    scroll,
   );
+  await scroll.dispose();
 }
 
 const browser = await puppeteer.launch({ headless: true });
@@ -253,10 +332,7 @@ try {
         );
       }
       const campaign = ["/", "/ride", "/drive", "/corporate"].includes(route);
-      const links = await page.$$eval("header details a", (el) =>
-        el.map((a) => a.href),
-      );
-      for (const url of stores) assert.ok(links.includes(url), url);
+      await checkDownloads(page, route);
       if (campaign) {
         const audience =
           route === "/drive"
@@ -676,6 +752,7 @@ try {
   for (const width of [390, 1440]) {
     await page.setViewport({ width, height: 650 });
     await checkGutters(page, "404");
+    await checkDownloads(page, "404");
   }
   assert.ok(await page.$('main a[href="/"]'));
   // The Home layout and eager image must also work without hydration and with reduced motion.

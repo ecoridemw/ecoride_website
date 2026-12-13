@@ -36,3 +36,6 @@ export const appSettings = {
     driverPayoutMethodsVideoUrl,
   },
 } as const;
+
+export type DownloadApp =
+  (typeof appSettings.downloadLinks)[keyof typeof appSettings.downloadLinks];
