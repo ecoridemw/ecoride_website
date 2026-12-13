@@ -10,7 +10,17 @@ export const CorporatePage = () => (
   <PublicLayout pageKey="corporate" tone="light" overlayHeader>
     <RideStories stories={[corporateStory]} />
     <AppTour
-      label="Ecoride Corporate"
+      label={
+        <>
+          Corporate - in{" "}
+          <Link
+            href="/ride"
+            className="inline-block underline underline-offset-4 hover:text-[var(--signal)]"
+          >
+            Ecoride Rider
+          </Link>
+        </>
+      }
       steps={companySteps}
       audience="corporate"
     />

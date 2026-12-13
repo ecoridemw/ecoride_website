@@ -1,13 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { TourStep } from "@/config/app-tours";
 import { StepArrows } from "@/components/widgets/ride-stories";
 import { ArrowRightIcon } from "@/icons";
 
 type AppTourProps = {
-  label: string;
+  label: ReactNode;
   steps: TourStep[];
   audience?: "rider" | "driver" | "corporate";
 };
@@ -38,13 +38,15 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
     <section
       className="product-tour section-anchor"
       id="tour"
-      aria-label={label}
+      aria-labelledby="tour-heading"
       data-audience={audience}
     >
       <div className="story-width">
-        <div className="flex items-center justify-between py-5 lg:py-8">
-          <h2 className="text-xl font-bold md:text-3xl">{label}</h2>
-          <div className="tour-actions">
+        <div className="flex items-center justify-between gap-3 py-5 lg:py-8">
+          <h2 id="tour-heading" className="text-xl font-bold md:text-3xl">
+            {label}
+          </h2>
+          <div className="tour-actions shrink-0">
             <StepArrows label="step" move={move} />
           </div>
         </div>
