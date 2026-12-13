@@ -4,10 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { appSettings } from "@/config/app-settings";
+import { appSettings, type DownloadApp } from "@/config/app-settings";
 import { headerNavigation } from "@/config/site-content";
 import {
+  AppleIcon,
   ArrowRightIcon,
+  GooglePlayIcon,
   EcorideMenuIcon,
   EcorideCloseIcon,
   SiteTitleIcon,
@@ -15,7 +17,16 @@ import {
 } from "@/icons";
 import { cn } from "@/utils/cn";
 
-export const IndexHeader = ({ overlay }: { overlay: boolean }) => {
+const storeLink =
+  "inline-flex min-h-11 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-400 bg-black text-sm font-semibold text-white hover:bg-slate-800";
+
+export const IndexHeader = ({
+  overlay,
+  apps,
+}: {
+  overlay: boolean;
+  apps: DownloadApp[];
+}) => {
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const [scrolled, setScrolled] = useState(false);
@@ -143,22 +154,24 @@ export const IndexHeader = ({ overlay }: { overlay: boolean }) => {
                   Log in
                 </a>
               </nav>
-              {Object.values(appSettings.downloadLinks).map((app) => (
+              {apps.map((app) => (
                 <div className="mt-5" key={app.label}>
                   <p className="font-bold">Ecoride {app.label}</p>
-                  <div className="flex gap-6">
+                  <div className="mt-3 grid max-w-xs grid-cols-2 gap-2">
                     <a
                       aria-label={app.label + " on the App Store"}
-                      className="py-3 underline underline-offset-4"
+                      className={storeLink}
                       href={app.ios}
                     >
+                      <AppleIcon aria-hidden="true" fontSize="small" />
                       App Store
                     </a>
                     <a
                       aria-label={app.label + " on Google Play"}
-                      className="py-3 underline underline-offset-4"
+                      className={storeLink}
                       href={app.android}
                     >
+                      <GooglePlayIcon className="size-5" />
                       Google Play
                     </a>
                   </div>

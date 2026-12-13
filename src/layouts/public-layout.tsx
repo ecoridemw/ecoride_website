@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { IndexHeader } from "@/components/widgets/index-header";
 import { SiteFooter } from "@/components/widgets/site-footer";
+import { appSettings } from "@/config/app-settings";
 import { pageThemes } from "@/config/site-content";
 import type { PublicPageKey } from "@/types";
 import { cn } from "@/utils/cn";
@@ -22,6 +23,13 @@ export const PublicLayout = ({
   overlayHeader = false,
 }: PublicLayoutProps) => {
   const theme = pageThemes[pageKey];
+  const { rider, driver } = appSettings.downloadLinks;
+  const apps =
+    pageKey === "ride"
+      ? [rider]
+      : pageKey === "drive"
+        ? [driver]
+        : [rider, driver];
   const pageStyle = {
     "--page-color": theme.pageColor,
     "--page-color-gradient": theme.pageBgColor,
@@ -36,9 +44,9 @@ export const PublicLayout = ({
       )}
       style={pageStyle}
     >
-      <IndexHeader overlay={overlayHeader} />
+      <IndexHeader overlay={overlayHeader} apps={apps} />
       <main>{children}</main>
-      <SiteFooter />
+      <SiteFooter apps={apps} />
     </div>
   );
 };
