@@ -201,6 +201,27 @@ function Invoke-GitCommit {
     }
 }
 
+function Test-NewTag {
+    param([string]$VersionNumber, [string]$Remote)
+    if ($VersionNumber -cnotmatch '^[0-9]\.[0-9]{2}\.0[0-9]{2}$') {
+        Write-Error "Expected a website build such as 1.04.089"
+        return $false
+    }
+
+    $ref = "refs/tags/$VersionNumber"
+    git show-ref --verify --quiet $ref
+    if ($LASTEXITCODE -ne 1) {
+        Write-Error "Tag $VersionNumber already exists or local lookup failed"
+        return $false
+    }
+    git ls-remote --exit-code --refs $Remote $ref | Out-Null
+    if ($LASTEXITCODE -ne 2) {
+        Write-Error "Tag $VersionNumber already exists or remote lookup failed"
+        return $false
+    }
+    return $true
+}
+
 # Create and push tag
 function Invoke-GitTag {
     param(
@@ -210,10 +231,7 @@ function Invoke-GitTag {
     
     Write-Info "Creating tag: $VersionNumber"
     
-    if ($VersionNumber -cnotmatch '^[0-9]\.[0-9]{2}\.0[0-9]{2}$') {
-        Write-Error "Expected a website build such as 1.04.089"
-        return $false
-    }
+    if (-not (Test-NewTag $VersionNumber $Remote)) { return $false }
 
     # Create annotated tag with message from file
     $tagMessageFile = Get-VersionNote $VersionNumber
@@ -359,6 +377,8 @@ function Invoke-Release {
     if (-not (Test-GitRepository)) { return }
     if (-not (Test-VersionExists -VersionNumber $VersionNumber)) { return }
     
+    if (-not (Test-NewTag $VersionNumber $Remote)) { return }
+
     # Show current status
     Show-GitStatus
     
