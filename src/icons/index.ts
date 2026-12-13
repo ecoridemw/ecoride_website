@@ -1,2 +1,2 @@
-export * from './material';
-export * from './headings';
+export * from "./material";
+export * from "./headings";

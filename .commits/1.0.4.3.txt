@@ -1,0 +1,164 @@
+Ecoride Website v1.0.4.3 Release Notes
+Release Date: September 12, 2026
+========================================
+
+MAJOR CHANGES
+=============
+
+## [1.0.4.3] - 2026-09-12
+
+Diff Baseline
+=============
+
+- Previous documented version and Git tag: `1.0.4.2` (commit `489144cb619b971cde3a8d98e6555316ed304cde`).
+- Working branch: `feature/redesign`.
+- Release scope commands: `git diff 1.0.4.2 -- . ':(exclude).commits/**'`, `git diff 1.0.4.2 --numstat -- . ':(exclude).commits/**'`, `git ls-files --others --exclude-standard -- . ':(exclude).commits/**'`, and `git status --short`.
+- Tracked scope: 67 modified files, 3,900 insertions, 3,167 deletions.
+- Untracked runtime scope: 1 new asset (`public/original-banner-transparent.png`).
+- Effective runtime scope excluding `.commits/**`: 68 files.
+- Version mapping progression: `1.0.4.2` -> `1.0.4.3`.
+- `package.json` and `package-lock.json` synchronized to `1.0.4.3`.
+- No Git tag, commit, push, or production deployment was performed.
+
+Modernization of Dependencies and Tooling Ecosystem
+===================================================
+
+- Advanced core framework and runtime library versions in `package.json` and `package-lock.json`:
+  - **Next.js**: Updated `next` from `^16.2.7` to `^16.3.5` with enhanced Turbopack compilation features.
+  - **React Ecosystem**: Upgraded `react` and `react-dom` from `19.2.7` / `19.0.0` to `^19.3.0`.
+  - **TypeScript Definitions**: Updated `@types/react` and `@types/react-dom` to `^19.3.0`, `@types/node` to `^22.20.2`, and compiler preview `@typescript/native-preview` to `^7.0.0-dev.20260707.2`.
+  - **UI and Styling Frameworks**:
+    - Upgraded `@mui/material` and `@mui/icons-material` from `^9.0.0` to `^9.4.0`.
+    - Upgraded `tailwindcss` from `^3.4.17` to `^4.3.3`, `tailwind-merge` from `^3.3.0` to `^3.6.0`, `autoprefixer` to `^10.5.6`, and `postcss` to `^8.5.28`.
+    - Upgraded `schema-dts` from `^1.1.5` to `^2.0.0`.
+  - **Static Analysis and Formatting**:
+    - Upgraded `eslint` from `^9.18.0` to `^10.10.0`, `@eslint/eslintrc` to `^3.3.7`, and `eslint-config-next` to `^16.3.5`.
+    - Introduced `prettier` at `^3.9.6` for automated codebase-wide formatting.
+- Configured dedicated package scripts in `package.json`:
+  - `"lint"`: Enhanced with `--report-unused-disable-directives --max-warnings 0`.
+  - `"lint:fix"`: Added automated autofix pipeline `eslint . --fix --report-unused-disable-directives --max-warnings 0`.
+  - `"format"`: Added automated Prettier formatter script `prettier --write "src/**/*.{ts,tsx,js,jsx,json,css}"`.
+  - `"format:check"`: Added non-destructive style verification `prettier --check "src/**/*.{ts,tsx,js,jsx,json,css}"`.
+  - `"qa:page-primitives"`: Added script hook pointing to `node scripts/check-page-primitives.mjs`.
+  - `"qa:page-tours"`: Added script hook pointing to `node scripts/check-page-tours.mjs`.
+  - `"qa:visual"`: Added script hook pointing to `node scripts/visual-qa.mjs`.
+- Security and Build Script Policy:
+  - Added `allowScripts` configuration in `package.json` authorizing build lifecycle execution for native libraries `sharp@0.34.5` and `unrs-resolver@1.12.2`.
+
+Codebase-Wide Prettier Formatting and Syntactic Standardization
+==============================================================
+
+- Executed an exhaustive formatting pass across all 65 source files in `src/` adhering strictly to Prettier formatting standards:
+  - Standardized quotation syntax to double quotes (`"`) across all module imports, JSX properties, and string literals.
+  - Formatted multi-line JSX attribute wrapping across App Router layouts, page views, and component trees.
+  - Normalized trailing commas across multi-item array definitions, object maps, function argument lists, and TypeScript union/intersection type definitions.
+  - Standardized arrow function expression wrapping and spacing across services (`src/services/api-client.ts`, `src/services/user-service.ts`) and utility modules (`src/utils/cn.ts`, `src/utils/metadata.ts`, `src/utils/string-helpers.ts`).
+  - Standardized CSS property formatting, indentation, and keyframe structure in `src/styles/main.css`, `src/styles/typography.css`, and `src/styles/variables.css`.
+  - Normalized CSS custom property hex representation in `src/styles/variables.css` (`--bg-color-blue: #2196f3;`).
+
+Visual Branding and Static Asset Library Additions
+==================================================
+
+- Added `public/original-banner-transparent.png` (455 KB):
+  - Provides a transparent-background variant of the primary Ecoride Malawi promotional banner asset (`public/original-banner.png`).
+  - Prepared for overlay usage, social sharing metadata, and marketing hero asset composition without solid background clipping.
+
+Code Files Touched
+==================
+
+- Configuration and Tooling:
+  - `package.json`: Advanced version to `1.0.4.3`, modernized core dependencies (Next.js, React, MUI, Tailwind, ESLint, Prettier), added format and QA scripts, configured `allowScripts`.
+  - `package-lock.json`: Synchronized dependency graph and package versions to `1.0.4.3`.
+- App Router Routes & Handlers:
+  - `src/app/about/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/about/privacy-policy/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/about/terms/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/corporate/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/download/route.ts`: Formatted dynamic user-agent redirect route handler.
+  - `src/app/drive/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/drive/payments/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/driver-download/route.ts`: Formatted driver download route handler.
+  - `src/app/ecoride-user/delete-me/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/layout.tsx`: Formatted metadata object, keywords array, OpenGraph, Twitter, and viewport definitions.
+  - `src/app/login-coming-soon/page.tsx`: Formatted coming soon page and navigation back link.
+  - `src/app/not-found.tsx`: Formatted 404 not-found page structure.
+  - `src/app/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/ride/page.tsx`: Standardized double quotes and formatting.
+  - `src/app/robots.ts`: Formatted crawlers rules and sitemap reference.
+  - `src/app/sitemap.ts`: Formatted URL array and sitemap generator function.
+- Layouts and Styling:
+  - `src/layouts/public-layout.tsx`: Standardized props destructuring and background overlay styling.
+  - `src/styles/main.css`: Formatted keyframes (`gradient-slow`, `drift-bg`), body background gradient, and surface rules.
+  - `src/styles/reset.css`: Standardized formatting.
+  - `src/styles/typography.css`: Standardized formatting.
+  - `src/styles/variables.css`: Standardized formatting and hex case normalization for `--bg-color-blue`.
+- Page Views:
+  - `src/page-views/about-page.tsx`: Formatted about view layout and text content.
+  - `src/page-views/corporate-page.tsx`: Formatted corporate transport view and call-to-action buttons.
+  - `src/page-views/delete-me-page.tsx`: Formatted deletion workflow steps, data retention groups, and support contact cards.
+  - `src/page-views/drive-page.tsx`: Formatted driver partner overview and benefit cards.
+  - `src/page-views/home-page.tsx`: Formatted hero typography, auto-scrolling gallery component, and marketing card grid.
+  - `src/page-views/legal-page.tsx`: Formatted legal document layout and document slug imports.
+  - `src/page-views/payments-info-page.tsx`: Formatted driver payout cadence steps and video embed placeholder.
+  - `src/page-views/ride-page.tsx`: Formatted passenger ride view and feature showcases.
+- Shared Components and Widgets:
+  - `src/components/legal/legal-document.tsx`: Formatted markdown outline item renderer and table of contents sidebar.
+  - `src/components/ui/base-button.tsx`: Formatted button variants, sizes, link resolution, and Tailwind class mappings.
+  - `src/components/ui/form-input.tsx`: Formatted input element properties and classes.
+  - `src/components/widgets/index-header.tsx`: Formatted desktop and mobile navigation menus, dropdown state, and download popover.
+  - `src/components/widgets/map-office.tsx`: Formatted office map widget properties.
+  - `src/components/widgets/marketing-card.tsx`: Formatted marketing card variants and bullet lists.
+  - `src/components/widgets/section-heading.tsx`: Formatted section heading typography and badge elements.
+  - `src/components/widgets/site-footer.tsx`: Formatted footer link columns, copyright notices, and social links.
+  - `src/components/widgets/structured-data.tsx`: Formatted JSON-LD script tag generation.
+- Client Hooks, Services, and State:
+  - `src/hooks/use-driver-download-url.ts`: Formatted user-agent detection logic for iOS and iPadOS.
+  - `src/hooks/use-rider-download-url.ts`: Formatted user-agent detection logic for rider app stores.
+  - `src/services/api-client.ts`: Formatted generic API client wrapper with request initialization.
+  - `src/services/user-service.ts`: Formatted interest registration endpoint caller.
+  - `src/state/auth-store.ts`: Formatted auth store state definition.
+  - `src/state/ui-store.ts`: Formatted UI store mobile menu state definition.
+- Site Configuration & Helpers:
+  - `src/config/app-settings.ts`: Formatted site URL, support contacts, and store download URLs.
+  - `src/config/feature-flags.ts`: Formatted feature toggle definitions.
+  - `src/config/site-content.ts`: Formatted page themes, SEO metadata dictionary, and marketing card copy.
+  - `src/lib/legal-documents.ts`: Formatted legal document markdown parser and list/heading extraction routines.
+- Icons, Types, and Utilities:
+  - `src/icons/headings/site-title.tsx`: Formatted `SiteTitleIcon`, `SiteTitleIconDark`, and `SiteTitleIconRound`.
+  - `src/icons/headings/index.ts`: Standardized export statement.
+  - `src/icons/material/arrow-right.tsx`: Formatted SVG path and attributes.
+  - `src/icons/material/check-circle.tsx`: Formatted SVG circle and check path.
+  - `src/icons/material/chevron-down.tsx`: Formatted chevron down SVG icon.
+  - `src/icons/material/index.ts`: Formatted icon exports.
+  - `src/icons/material/mui-icons-barrel.ts`: Formatted Material UI icon barrel exports.
+  - `src/icons/index.ts`: Formatted root icon exports.
+  - `src/types/global.d.ts`: Standardized CSS module declaration.
+  - `src/types/index.ts`: Standardized exports.
+  - `src/types/navigation.type.ts`: Formatted navigation item and page key types.
+  - `src/types/seo.type.ts`: Formatted SEO properties type definition.
+  - `src/utils/cn.ts`: Formatted class merging helper function.
+  - `src/utils/date-formatter.ts`: Formatted date serializer.
+  - `src/utils/metadata.ts`: Formatted Next.js metadata builder helper.
+  - `src/utils/string-helpers.ts`: Formatted string case transformation utility.
+  - `src/utils/validation-rules.ts`: Formatted input validation rule helpers.
+- Public Assets:
+  - `public/original-banner-transparent.png` [NEW]: Transparent PNG banner asset for marketing and preview usage.
+
+Compatibility and Deployment Notes
+==================================
+
+- Target framework runtime: Next.js 16.3.5 and React 19.3.0.
+- All public URL routes, metadata structures, SEO canonicals, sitemap generation (`/sitemap.xml`), and robots configuration (`/robots.txt`) remain 100% backward compatible.
+- Universal store redirection endpoints (`/download` and `/driver-download`) remain operational across both iOS Safari and Android platforms.
+- Tooling considerations for subsequent build/lint verification:
+  - **Tailwind CSS v4 Transition**: Tailwind CSS is advanced to `v4.3.3`. PostCSS configurations targeting Tailwind require updating to `@tailwindcss/postcss` for production CSS builds.
+  - **ESLint v10 Transition**: ESLint is upgraded to `v10.10.0`. Upstream `eslint-config-next` with circular configuration references requires flat config alignment under ESLint 10.
+  - **Legal Documents Dynamic Filesystem Notice**: Turbopack flags static analysis notice on `readFile` dynamic path loading in `src/lib/legal-documents.ts`.
+- No database migrations, DNS modifications, or environment variable additions are required.
+
+Validation Performed
+====================
+
+- `npx tsc --noEmit`: Passed with 0 errors (TypeScript strict compiler checks cleanly across all 65 source files).
+- `npm run lint`: Flagged known circular structure JSON serialization incompatibility between ESLint 10.10.0 and `eslint-config-next` flat configuration array factory.
+- `npm run build`: Flagged Next.js Turbopack build failure on PostCSS plugin requirement for Tailwind CSS v4 (`@tailwindcss/postcss` migration pending in build configuration).

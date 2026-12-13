@@ -1,16 +1,19 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
 interface RequestOptions extends RequestInit {
   data?: unknown;
 }
 
-export const apiFetch = async <T>(endpoint: string, options: RequestOptions = {}): Promise<T> => {
+export const apiFetch = async <T>(
+  endpoint: string,
+  options: RequestOptions = {},
+): Promise<T> => {
   const { data, headers, ...customConfig } = options;
 
   const config: RequestInit = {
-    method: data ? 'POST' : 'GET',
+    method: data ? "POST" : "GET",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       ...headers,
     },
     ...customConfig,

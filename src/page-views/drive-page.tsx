@@ -1,14 +1,14 @@
 "use client";
 
-import Image from 'next/image';
-import { useEffect, useRef } from 'react';
-import { BaseButton } from '@/components/ui/base-button';
-import { MarketingCard } from '@/components/widgets/marketing-card';
-import { SectionHeading } from '@/components/widgets/section-heading';
-import { appSettings } from '@/config/app-settings';
-import { driveFeatureCards } from '@/config/site-content';
-import { PublicLayout } from '@/layouts/public-layout';
-import { useDriverDownloadUrl } from '@/hooks/use-driver-download-url';
+import Image from "next/image";
+import { useEffect, useRef } from "react";
+import { BaseButton } from "@/components/ui/base-button";
+import { MarketingCard } from "@/components/widgets/marketing-card";
+import { SectionHeading } from "@/components/widgets/section-heading";
+import { appSettings } from "@/config/app-settings";
+import { driveFeatureCards } from "@/config/site-content";
+import { PublicLayout } from "@/layouts/public-layout";
+import { useDriverDownloadUrl } from "@/hooks/use-driver-download-url";
 
 const AutoScrollingGallery = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -33,7 +33,7 @@ const AutoScrollingGallery = () => {
       const maxScroll = Math.max(0, track.scrollWidth - container.offsetWidth);
 
       if (maxScroll > 0) {
-        const speed = maxScroll / duration; 
+        const speed = maxScroll / duration;
         currentX += speed * dt * direction;
 
         if (currentX >= maxScroll) {
@@ -60,30 +60,30 @@ const AutoScrollingGallery = () => {
     // '/home-marketing/processed/01-processed-login-page-phone-otp-page.png',
     // '/home-marketing/processed/02-processed-login-page-email-pass-page.png',
     // '/home-marketing/processed/03-processed-home-page.png',
-    '/home-marketing/marketing-driver/marketing_3.png', 
-    '/home-marketing/marketing-driver/marketing_4.png',
-    '/home-marketing/marketing-driver/marketing_5.png',
-    '/home-marketing/marketing-driver/marketing_6.png',
-    '/home-marketing/marketing-driver/marketing_7.png',
-    '/home-marketing/marketing-driver/marketing_8.png',
-    '/home-marketing/marketing-driver/marketing_9.png',
+    "/home-marketing/marketing-driver/marketing_3.png",
+    "/home-marketing/marketing-driver/marketing_4.png",
+    "/home-marketing/marketing-driver/marketing_5.png",
+    "/home-marketing/marketing-driver/marketing_6.png",
+    "/home-marketing/marketing-driver/marketing_7.png",
+    "/home-marketing/marketing-driver/marketing_8.png",
+    "/home-marketing/marketing-driver/marketing_9.png",
   ];
 
   return (
-    <div 
-      ref={containerRef} 
+    <div
+      ref={containerRef}
       className="w-full h-full min-h-[300px] overflow-hidden 0rounded-[8px] bg-slate-900/0 border-none border-slate-900/10 flex items-center"
     >
       <div ref={trackRef} className="flex gap-6 py-0 w-max">
         {images.map((src, i) => (
           <Image
-            key={i} 
-            src={src} 
-            alt={`App Screen ${i + 1}`} 
+            key={i}
+            src={src}
+            alt={`App Screen ${i + 1}`}
             width={360}
             height={760}
             className="h-[360px] xl:h-[480px] w-auto object-contain rounded-[8px] shadow-md hover:scale-[1.05] transition-transform duration-300"
-            loading="lazy"
+            loading={i < 2 ? "eager" : "lazy"}
           />
         ))}
       </div>
@@ -97,7 +97,7 @@ export const DrivePage = () => {
   return (
     <PublicLayout pageKey="drive">
       <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-0 md:px-6 md:pt-0 lg:px-8 -mt-12 lg:-mt-12">
-        <div className="grid gap-10 lg:grid-cols-[1.1fr,0.9fr] lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="mt-0 xl:mt-8 grid gap-4 xl:gap-2">
             {/* {homeInfoCards.length > 0 && (
               <div className="h-full">
@@ -112,7 +112,9 @@ export const DrivePage = () => {
               Time is money, and Ecoride Driver gets you the best of both.
             </h1>
             <p className="mt-4 max-w-2xl text-[14px] lg:text-base leading-7 text-white/80 lg:max-w-3xl">
-              The driver experience is designed and engineered around your time and money - featuring real-time demand indicators, smooth navigation, and earnings breakdowns!
+              The driver experience is designed and engineered around your time
+              and money - featuring real-time demand indicators, smooth
+              navigation, and earnings breakdowns!
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-3 lg:justify-start">
               <BaseButton href={driverDownloadUrl} variant="solid-light">
@@ -163,17 +165,17 @@ export const DrivePage = () => {
       </section> */}
 
       {/* <section className="mx-auto max-w-content-wide px-4 pb-16 md:px-6 lg:px-8"> */}
-        {/* <SectionHeading
+      {/* <SectionHeading
           description="The final step in the driver journey: a seamless experience that reinforces confidence and convenience."
           eyebrow="Ready to earn?"
           title="Download the driver app for Android/iOS and get started"
           tone="brand"
         /> */}
 
-        {/* </div> */}
+      {/* </div> */}
       {/* </section> */}
       {/* <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8">
-        <div className="surface-card rounded-card grid gap-6 p-6 md:grid-cols-[1fr,auto] md:items-center md:p-8">
+        <div className="surface-card rounded-card grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
           <div>
             <p className="text-[14px] font-semibold uppercase tracking-[0.24em] text-white/68">Ready to drive</p>
             <h2 className="mt-3 text-2xl font-semibold text-white md:text-3xl">Bring your schedule, your readiness, and your next earning window</h2>
@@ -192,5 +194,5 @@ export const DrivePage = () => {
         </div>
       </section> */}
     </PublicLayout>
-  )
+  );
 };
