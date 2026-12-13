@@ -16,3 +16,8 @@
   --text-secondary: rgba(255, 255, 255, 0.76);
   --text-tertiary: rgba(255, 255, 255, 0.62);
 }
+
+:root {
+  --story-gutter: clamp(1rem, 4.7vw, 4.5rem);
+  --story-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

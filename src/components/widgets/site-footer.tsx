@@ -1,159 +1,93 @@
-"use client";
-
 import Link from "next/link";
+import { appSettings, type DownloadApp } from "@/config/app-settings";
+import { headerNavigation } from "@/config/site-content";
+import { FacebookIcon, InstagramIcon, SiteTitleIcon, XIcon } from "@/icons";
 
-import { appSettings } from "@/config/app-settings";
-import { cn } from "@/utils/cn";
-import { SiteTitleIcon, SiteTitleIconDark } from "@/icons/headings/site-title";
-import { useRiderDownloadUrl } from "@/hooks/use-rider-download-url";
-import { useDriverDownloadUrl } from "@/hooks/use-driver-download-url";
-
-interface SiteFooterProps {
-  tone?: "brand" | "light";
-}
-
-export const SiteFooter = ({ tone = "brand" }: SiteFooterProps) => {
-  const isLightTone = tone === "light";
-  const riderDownloadUrl = useRiderDownloadUrl();
-  const driverDownloadUrl = useDriverDownloadUrl();
-
-  return (
-    <footer
-      className={cn(
-        "pb-10 pt-8",
-        isLightTone ? "border-none bg-white/60" : "border-none bg-slate-950/20",
-      )}
-    >
-      <div className="mx-auto grid max-w-content-wide gap-8 px-4 sm:grid-cols-2 md:px-6 lg:grid-cols-[1.1fr_0.9fr_0.8fr_0.8fr] lg:px-8">
-        <div>
-          {/* <p className={cn('text-xl font-semibold tracking-[-0.06em] md:text-2xl', isLightTone ? 'text-slate-950' : 'text-white')}>ecoride</p> */}
-          <Link
-            className={cn(
-              "min-w-0 shrink-0 text-2xl font-semibold tracking-[-0.08em]",
-              isLightTone ? "text-slate-950" : "text-white",
-            )}
-            href="/"
-          >
-            {isLightTone ? <SiteTitleIconDark /> : <SiteTitleIcon />}
-          </Link>
-          <p
-            className={cn(
-              "mt-2 max-w-md text-xs leading-6 sm:text-sm sm:leading-7",
-              isLightTone ? "text-slate-600" : "text-white/70",
-            )}
-          >
-            A local-first ride sharing app by Malawians, for Malawians. Rider,
-            driver, and corporate transport entry points live under one clean,
-            search-friendly public platform.
-          </p>
-        </div>
-        <div>
-          <p
-            className={cn(
-              "text-xs font-semibold uppercase tracking-[0.24em] sm:text-sm",
-              isLightTone ? "text-slate-950/95" : "text-white/85",
-            )}
-          >
-            Contact
-          </p>
-          <div
-            className={cn(
-              "mt-2 space-y-1 text-xs leading-6 sm:text-sm sm:leading-7",
-              isLightTone ? "text-slate-600" : "text-white/70",
-            )}
-          >
-            {appSettings.addressLines.map((line) => (
-              <p key={line}>{line}</p>
-            ))}
-            {appSettings.phoneNumbers.map((phone) => (
-              <p key={phone}>{phone}</p>
-            ))}
-            <a
-              className="rounded-[18px] text-[15px] bg-slate-950 inline-flex break-all items-center gap-2 pl-3 pr-2 text-white hover:scale-[1.04]"
-              href={`mailto:${appSettings.supportEmail}`}
-            >
-              {appSettings.supportEmail}
-            </a>
-          </div>
-        </div>
-        <div>
-          <p
-            className={cn(
-              "text-xs font-semibold uppercase tracking-[0.24em] sm:text-sm",
-              isLightTone ? "text-slate-950/95" : "text-white/85",
-            )}
-          >
-            Explore
-          </p>
-          <div
-            className={cn(
-              "mt-3 grid gap-2 text-xs sm:text-sm",
-              isLightTone ? "text-slate-600" : "text-white/70",
-            )}
-          >
-            <Link className="hover:font-bold" href="/ride">
-              Ride
-            </Link>
-            <Link className="hover:font-bold" href="/drive">
-              Drive
-            </Link>
-            <Link className="hover:font-bold" href="/corporate">
-              Corporate
-            </Link>
-            {/* <Link className='hover:font-bold' href="/about">About</Link> */}
-            <Link className="hover:font-bold" href="/about/terms">
-              Terms
-            </Link>
-            <Link className="hover:font-bold" href="/about/privacy-policy">
-              Privacy Policy
-            </Link>
-          </div>
-        </div>
-        <div>
-          <p
-            className={cn(
-              "text-xs font-semibold uppercase tracking-[0.24em] sm:text-sm",
-              isLightTone ? "text-slate-950/95" : "text-white/85",
-            )}
-          >
-            Connect
-          </p>
-          <div
-            className={cn(
-              "mt-3 grid gap-2 text-xs sm:text-sm",
-              isLightTone ? "text-slate-600" : "text-white/70",
-            )}
-          >
-            {appSettings.socialLinks.map((link) => (
-              <a
-                className="hover:font-bold transition"
-                href={link.href}
-                key={link.label}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {link.label}
-              </a>
-            ))}
-            <a
-              className="hover:text-teal-600 hover:font-bold transition"
-              href={riderDownloadUrl}
-              rel="noreferrer"
-              target="_blank"
-            >
-              Rider App
-            </a>
-            <a
-              className="hover:text-red-600 hover:font-bold transition"
-              href={driverDownloadUrl}
-              rel="noreferrer"
-              target="_blank"
-            >
-              Driver App
-            </a>
-          </div>
-        </div>
-      </div>
-    </footer>
-  );
+const socialIcons = {
+  Facebook: FacebookIcon,
+  Instagram: InstagramIcon,
+  X: XIcon,
 };
+
+export const SiteFooter = ({ apps }: { apps: DownloadApp[] }) => (
+  <footer className="bg-slate-950 text-white">
+    <div className="story-width py-12 lg:py-20 [&_a:hover]:underline [&_a]:underline-offset-4">
+      <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+        <div>
+          <Link href="/" aria-label="Ecoride home">
+            <SiteTitleIcon className="-ml-1.5 w-36 md:w-44" />
+          </Link>
+          <p className="mt-4 text-white/80">Made in Malawi.</p>
+          <nav
+            aria-label="Social media"
+            className="mt-4 flex flex-wrap gap-x-3 text-sm"
+          >
+            {appSettings.socialLinks.map(({ href, label }) => {
+              const Icon = socialIcons[label];
+              return (
+                <a
+                  key={href}
+                  href={href}
+                  className="inline-flex min-h-11 min-w-11 items-center gap-1.5"
+                >
+                  <Icon aria-hidden="true" fontSize="small" />
+                  {label}
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+        <nav aria-label="Explore" className="grid content-start gap-4">
+          {headerNavigation.map(({ href, label }) => (
+            <Link key={href} href={href}>
+              {label}
+            </Link>
+          ))}
+          <Link href="/drive/payments">Driver payments</Link>
+        </nav>
+        <div className="grid content-start gap-4">
+          {apps.map((app) => (
+            <div key={app.label}>
+              <p className="font-bold">{app.label} app</p>
+              <div className="mt-2 flex flex-wrap gap-x-4 text-sm text-white/80">
+                <a
+                  className="py-2"
+                  aria-label={app.label + " on the App Store"}
+                  href={app.ios}
+                >
+                  App Store
+                </a>
+                <a
+                  className="py-2"
+                  aria-label={app.label + " on Google Play"}
+                  href={app.android}
+                >
+                  Google Play
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+        <address className="grid content-start gap-3 text-sm leading-6 not-italic">
+          <p>{appSettings.addressLines.join(", ")}</p>
+          {appSettings.phoneNumbers.map((phone) => (
+            <a key={phone} href={"tel:" + phone.replaceAll(" ", "")}>
+              {phone}
+            </a>
+          ))}
+          <a className="break-all" href={"mailto:" + appSettings.supportEmail}>
+            {appSettings.supportEmail}
+          </a>
+        </address>
+      </div>
+      <nav
+        aria-label="Legal"
+        className="mt-10 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/20 pt-6 text-sm text-white/80"
+      >
+        <Link href="/about/terms">Terms</Link>
+        <Link href="/about/privacy-policy">Privacy policy</Link>
+        <Link href="/ecoride-user/delete-me">Account deletion</Link>
+      </nav>
+    </div>
+  </footer>
+);

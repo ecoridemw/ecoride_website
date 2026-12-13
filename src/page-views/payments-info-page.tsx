@@ -1,252 +1,173 @@
-"use client";
-
 import Image from "next/image";
-import { useEffect, useState } from "react";
-
+import Link from "next/link";
 import { BaseButton } from "@/components/ui/base-button";
-import { MarketingCard } from "@/components/widgets/marketing-card";
-import { SectionHeading } from "@/components/widgets/section-heading";
+import { StoreLinks } from "@/components/widgets/ride-stories";
 import { appSettings } from "@/config/app-settings";
-import type { CardContent } from "@/config/site-content";
-import { CheckCircleIcon, SiteTitleIconDark } from "@/icons";
+import {
+  ArrowRightIcon,
+  CheckCircleIcon,
+  EcorideRidesIcon,
+  EcorideFinancesIcon,
+} from "@/icons";
 import { PublicLayout } from "@/layouts/public-layout";
-import { useDriverDownloadUrl } from "@/hooks/use-driver-download-url";
-
-const payoutCards = [
-  {
-    eyebrow: "Cadence",
-    title: "Know when digital earnings move",
-    description:
-      "Completed digital trips are reviewed, cleared, and released through the active Ecoride payout window shown to drivers.",
-    bullets: [
-      "Digital trip earnings are tracked in your driver balance",
-      "Cleared balances move during the payout window",
-      "Payment provider timing can affect exact arrival",
-    ],
-    variation: "green",
-  },
-  {
-    eyebrow: "Cash",
-    title: "Cash trips work differently",
-    description:
-      "When a rider pays cash, the money is collected during the trip. Digital payout timing only applies to trips paid through the app.",
-    bullets: [
-      "Cash trips are visible in your activity history",
-      "Digital trips move through settlement before payout",
-      "Adjustments can apply when a trip needs review",
-    ],
-    variation: "red",
-  },
-  {
-    eyebrow: "Methods",
-    title: "Keep your payout method current",
-    description:
-      "Your selected payout method tells Ecoride where to send cleared digital earnings. Keep the details accurate before the next payout window.",
-    bullets: [
-      "Add payout details from the driver app",
-      "Set the method you want to use as default",
-      "Review names and numbers before saving",
-    ],
-    variation: "blue",
-  },
-] satisfies CardContent[];
 
 const payoutFlow = [
   {
-    label: "Trip paid digitally",
+    Icon: EcorideRidesIcon,
+    title: "You finish the ride",
     description:
-      "The rider pays in the app, and the completed trip is attached to your driver earnings.",
+      "The rider pays in the app. As soon as the ride ends, Ecoride starts processing your payout.",
   },
   {
-    label: "Balance is reviewed",
+    Icon: EcorideFinancesIcon,
+    title: "Ecoride sends your earnings",
     description:
-      "Ecoride reconciles completed digital trips, fees, support adjustments, and any trip review items.",
+      "After accounting for fees and adjustments, Ecoride sends your earnings to your default payout method.",
   },
   {
-    label: "Payout is released",
+    Icon: CheckCircleIcon,
+    title: "Your money arrives",
     description:
-      "Cleared digital earnings are sent to the payout method selected in your driver account.",
+      "Check your bank account or mobile money wallet. The exact arrival time depends on your provider.",
   },
-  {
-    label: "Method receives funds",
-    description:
-      "Your mobile money or bank provider finishes delivery according to its own processing timing.",
-  },
-] as const;
+];
 
 const methodSteps = [
-  "Open the Ecoride Driver app and go to your account area.",
-  "Choose Payments or Payout methods.",
-  "Add the mobile money or bank details you want to receive payouts through.",
-  "Review the account name, number, and provider before saving.",
-  "Set the new method as your default method for future payouts.",
-] as const;
+  "Open Profile in Ecoride Driver and choose Payout Methods.",
+  "Add a method and choose mobile money or a bank account.",
+  "Enter your details. Check the provider, account name and number.",
+  "Set the method as your default for future payouts and save it.",
+  "Complete verification in the app. For mobile money, enter the code when prompted. For a bank account, check the verification result.",
+];
 
-export const PaymentsInfoPage = () => {
-  const [showImage, setShowImage] = useState(false);
-  const payoutMethodsVideoUrl = appSettings.media.driverPayoutMethodsVideoUrl;
-  const driverDownloadUrl = useDriverDownloadUrl();
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowImage(true);
-    }, 5000);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <PublicLayout pageKey="payments" tone="light">
-      <section className="relative overflow-hidden mx-auto flex min-h-screen max-w-content-wide items-center px-4 pb-4 pt-0 md:px-6 md:pt-0 lg:px-8 -mt-8 lg:-mt-12">
-        <div
-          className={`w-full transition-all duration-1000 ease-[cubic-bezier(0.25,1,0.5,1)] origin-top md:origin-left ${
-            showImage
-              ? "transform -translate-y-[15vh] scale-90 md:translate-y-0 md:scale-[0.85] xl:-translate-x-[10%] lg:-translate-x-[15%]"
-              : "transform translate-y-0 scale-100 translate-x-0"
-          }`}
-        >
-          <div className="text-center">
-            <h1 className="text-balance mx-auto mt-0 max-w-5xl text-5xl font-medium leading-[0.92] text-slate-950/95 md:text-7xl lg:text-[3.6rem] xl:text-[5.8rem]">
-              <SiteTitleIconDark className="w-[190px] xl:w-[400px] lg:w-[260px] inline-flex items-center justify-center" />
+export const PaymentsInfoPage = () => (
+  <PublicLayout pageKey="payments" tone="light" overlayHeader>
+    <section className="product-tour" data-audience="driver">
+      <div className="story-width grid items-center gap-10 pt-28 md:grid-cols-2 md:pt-36 lg:pt-40">
+        <div className="relative z-10 md:pb-16">
+          <Link
+            href="/drive"
+            className="inline-flex min-h-11 items-center gap-3 font-bold text-[var(--signal)] hover:underline"
+          >
+            <ArrowRightIcon className="size-5 rotate-180" />
+            Ecoride Driver
+          </Link>
+          <div className="story-copy mt-3">
+            <h1 className="font-extrabold">
+              Driver
               <br />
-              driver payments.
+              payments
+              <span className="text-[var(--signal)]" />
             </h1>
-            <p className="mx-auto mt-4 lg:mt-6 max-w-3xl lg:max-w-xl text-[16px] leading-7 md:leading-10 text-slate-950/85">
-              Understand payout cadence, digital payouts, and how to keep your
-              payout method ready before the next earning window.
+            <p className="mt-6">
+              Ecoride starts processing your digital payout as soon as the ride
+              ends. It usually takes 1–3 minutes.
             </p>
+          </div>
+          <BaseButton
+            className="mt-8 min-h-14 rounded-full px-7 text-base md:text-base"
+            href="#payout-methods"
+          >
+            Set up a payout method{" "}
+            <ArrowRightIcon className="size-5 rotate-90" />
+          </BaseButton>
+        </div>
+        <div
+          className="phone-stage h-64 self-end md:h-96 lg:h-[32rem]"
+          data-revealed="true"
+        >
+          {["account", "payout"].map((screen) => (
             <div
-              className={`mt-4 md:mt-6 lg:mt-6 flex flex-wrap justify-center gap-3 ${
-                showImage ? "scale-111 md:translate-y-0 md:scale-[1.18]" : ""
-              }`}
+              className="phone self-start"
+              key={screen}
+              data-position={screen === "payout" ? "current" : "next"}
             >
-              <BaseButton href="#payout-methods" variant="solid-green">
-                Watch payout guide
-              </BaseButton>
-              <BaseButton href={driverDownloadUrl} variant="ghost-dark">
-                Download Driver App
-              </BaseButton>
+              <Image
+                unoptimized
+                loading="eager"
+                src={`/journeys/${screen}.webp`}
+                width={720}
+                height={1471}
+                alt={
+                  screen === "payout"
+                    ? "Mobile money and bank options in Add Payout Method"
+                    : "Driver profile with Payout Methods"
+                }
+              />
             </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <div className="text-slate-950">
+      <section
+        id="payout-flow"
+        className="story-width section-anchor py-14 md:py-20"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <h2 className="story-heading max-w-xl">How digital payouts work</h2>
+          <div>
+            <p className="story-heading text-red-700">1–3 minutes</p>
+            <p className="mt-2 font-semibold text-slate-700">
+              Typical processing time after each ride
+            </p>
           </div>
         </div>
-
-        <a
-          className={`absolute bottom-0 -mt-0 mb-8 left-0 right-0 pb-8 md:pb-0 md:left-auto md:right-8 md:top-1/2 top-3/5 flex justify-center z-10 transition-all duration-1000 ease-[cubic-bezier(0.25,1,0.5,1)] ${
-            showImage
-              ? "opacity-100 translate-y-0 md:-translate-y-1/2 md:translate-x-0"
-              : "opacity-0 translate-y-full md:-translate-y-1/2 md:translate-x-full"
-          }`}
-          href="#payout-methods"
-        >
-          <Image
-            alt="Ecoride Driver dashboard preview"
-            className="w-auto h-[32vh] md:h-auto md:w-[40vw] max-w-[450px] object-contain drop-shadow-2xl hover:scale-[1.03] hover:-translate-y-2 transition-all duration-300"
-            height={760}
-            loading="eager"
-            src="/home-marketing/processed-driver/08_driver_dashboard.png"
-            width={360}
-          />
-        </a>
-      </section>
-
-      <section className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8 my-12">
-        <SectionHeading
-          description="Driver payments are easier to trust when the difference between cash collection, digital settlement, and payout method setup is clear."
-          eyebrow="Payment basics"
-          title="The money flow, from completed trip to payout method"
-        />
-        <div className="mt-4 grid gap-5 md:grid-cols-3 xl:mt-8">
-          {payoutCards.map((card) => (
-            <MarketingCard key={card.title} {...card} />
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-content-wide px-4 pb-14 md:px-6 lg:px-8 my-12">
-        <SectionHeading
-          description="Digital payouts follow a clear path in the driver app: paid trip, reviewed balance, released payout, then provider delivery."
-          eyebrow="Digital payouts"
-          forceAlignment="right"
-          title="How app-paid trips become money in your selected account"
-        />
-        <div className="mt-6 grid gap-4 lg:grid-cols-4">
-          {payoutFlow.map((step, index) => (
-            <article
-              className="surface-card-light rounded-[var(--radius-card)] p-5 text-left"
-              key={step.label}
+        <ol className="payout-track my-10 grid md:my-14 md:grid-cols-3">
+          {payoutFlow.map(({ title, description, Icon }) => (
+            <li
+              key={title}
+              className="relative flex gap-5 pb-8 last:pb-0 md:flex-col md:pr-8 md:pb-0"
             >
-              <p className="flex h-10 w-10 items-center justify-center rounded-[6px] bg-slate-950 text-[14px] font-semibold text-white">
-                {index + 1}
-              </p>
-              <h3 className="mt-4 text-base font-semibold text-slate-950">
-                {step.label}
-              </h3>
-              <p className="mt-2 text-[13px] leading-6 text-slate-950/72">
-                {step.description}
-              </p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section
-        className="mx-auto max-w-content-wide px-4 pb-24 md:px-6 lg:px-8 my-16"
-        id="payout-methods"
-      >
-        <SectionHeading
-          centered
-          description="Use the recording to follow the exact path in the driver app, then confirm the new method before your next payout window."
-          eyebrow="How to add payout methods"
-          title="Update where your digital earnings are paid"
-        />
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-          <div className="surface-card-light overflow-hidden rounded-[var(--radius-card)] p-3">
-            {payoutMethodsVideoUrl ? (
-              <video
-                className="aspect-[9/16] max-h-[720px] w-full rounded-[18px] bg-slate-950 object-contain"
-                controls
-                playsInline
-                preload="metadata"
-                src={payoutMethodsVideoUrl}
-              >
-                Your browser does not support this video.
-              </video>
-            ) : (
-              <div className="flex aspect-[9/16] max-h-[720px] w-full flex-col items-center justify-center rounded-[18px] bg-slate-950 px-6 text-center">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-white/58">
-                  Recording slot
-                </p>
-                <p className="mt-3 max-w-sm text-sm leading-7 text-white/78">
-                  Add the R2 object URL to
-                  NEXT_PUBLIC_DRIVER_PAYOUT_METHODS_VIDEO_URL to show the payout
-                  method recording here.
+              <span className="relative z-10 grid size-14 shrink-0 place-items-center rounded-full bg-slate-950 text-3xl text-white">
+                <Icon aria-hidden="true" className="size-7" />
+              </span>
+              <div>
+                <h3 className="text-xl font-extrabold md:text-2xl">{title}</h3>
+                <p className="mt-2 max-w-sm leading-7 text-slate-700">
+                  {description}
                 </p>
               </div>
-            )}
-          </div>
-
-          <div className="surface-card-light rounded-[var(--radius-card)] p-6 text-left md:p-8">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.24em] text-slate-950/72">
-              In the app
-            </p>
-            <h3 className="mt-3 text-2xl font-medium text-slate-950 md:text-3xl">
-              Add the method, then make it default
-            </h3>
-            <div className="mt-5 grid gap-4">
-              {methodSteps.map((step) => (
-                <div className="flex items-start gap-3" key={step}>
-                  <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-[#2c9c8e]" />
-                  <p className="text-sm leading-7 text-slate-950/76">{step}</p>
-                </div>
-              ))}
-            </div>
-            <div className="mt-6 rounded-[8px] bg-slate-950 px-4 py-3 text-sm leading-7 text-white/82">
-              Keep the old method active until any pending payout is complete,
-              then remove details you no longer want to use.
-            </div>
-          </div>
+            </li>
+          ))}
+        </ol>
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-slate-950/15 pt-6">
+          <h3 className="text-xl font-bold">Paid in cash?</h3>
+          <p className="max-w-3xl leading-7 text-slate-700">
+            Collect the fare directly from the rider. The trip appears in your
+            history without a separate digital payout.
+          </p>
         </div>
       </section>
-    </PublicLayout>
-  );
-};
+      <section id="payout-methods" className="section-anchor bg-slate-100">
+        <div className="story-width grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+          <div>
+            <h2 className="story-heading max-w-xl">Choose where to get paid</h2>
+            <ol className="my-8 max-w-lg list-decimal space-y-4 pl-5 leading-7 marker:font-bold">
+              {methodSteps.map((step) => (
+                <li key={step} className="pl-2">
+                  {step}
+                </li>
+              ))}
+            </ol>
+            <p className="mb-8 max-w-lg border-t border-slate-950/20 pt-5 font-semibold leading-7">
+              Keep your old method active until any pending payout arrives.
+            </p>
+            <StoreLinks app="driver" />
+          </div>
+          <video
+            className="mx-auto aspect-[9/16] max-h-[70vh] w-full max-w-xs rounded-card bg-slate-950 object-contain"
+            controls
+            playsInline
+            preload="none"
+            poster="/journeys/payout.webp"
+            aria-label="How to add a payout method in Ecoride Driver"
+            src={appSettings.media.driverPayoutMethodsVideoUrl}
+          >
+            Follow the written instructions to add a payout method.
+          </video>
+        </div>
+      </section>
+    </div>
+  </PublicLayout>
+);
