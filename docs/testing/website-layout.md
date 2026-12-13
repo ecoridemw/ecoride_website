@@ -20,9 +20,31 @@ Use the same Chrome viewport for [Driver payments](../ideas/driver-payments.jpg)
 
 The browser suite follows fragment links by keyboard, checks the payout video markup, decodes its poster, verifies the written alternative, compares Driver badges with both redirects and inspects support links without contacting anyone. It checks both document outlines against every rendered heading and opens the mobile contents by keyboard. Verify the remote recording by loading video metadata separately when the media host is reachable. When changing reader presentation, compare article text, dates and section IDs against the previous build.
 
+## Journey checks
+
+The runner tests the nine sitemap pages at 390 and 1440 pixels. Home adds 320, 768, 1024 and 1920 pixels for 22 combinations. It also exercises the missing-page path. Keep the server running while checking interactions.
+
+| Area | Automated expectations |
+| --- | --- |
+| Shell | Centered gutters, menu alignment, loaded Plus Jakarta Sans, no horizontal overflow, visible icons and named Facebook, Instagram and X links |
+| Store selection | Match iPhone and Android HTTP 302 destinations. Ride has the Rider pair, Drive the Driver pair, and other public pages both pairs. Check the compact buttons, navigation and Escape. |
+| Stories | Home begins with A ride simplified and the passenger photo. Home captions follow the audience. Ride retains its caption and distinct selector names. |
+| Walkthroughs | No heading divider or duplicate fraction. Verify step order, active image decoding, direct keyboard selection, rapid reversal and reduced motion. Hover each visible phone and check 1.1× scaling with its neighbor unchanged. |
+| Corporate | Verify exact heading text and that Ecoride Rider is the only link inside it, targeting /ride. |
+| Support | Check three payout milestones and the 1–3 minute copy, the setup action, account help targets, and both legal outlines. |
+
+The fragment helper handles an already aligned destination and waits for scrolling to settle before the next keyboard jump. Keep that case when adding anchors.
+
+### Manual checks
+
+- At 320 and 390 pixels, open the menu, tab through downloads and close with Escape. Check that the sticky header leaves the next heading visible. At desktop width, inspect open and closed states over the photograph and after scrolling.
+- Activate the Corporate tour heading link with Enter. Confirm the Ride page opens. Check all story labels and inspect both phone frames for clipping as the pointer moves between them.
+- Compare the payout timeline below and above 48rem with reduced motion on and off. Confirm that all three steps remain visible. Test playback separately because the markup and poster checks cannot establish media host availability.
+- Verify the two deletion journeys against app instructions without deleting an account. Compare policy text, dates and section identifiers with the previous build before accepting reader edits.
+
 ## Run browser checks
 
-The existing `qa:visual` npm command now has a Puppeteer implementation. Supply an installed Puppeteer module using `PUPPETEER_MODULE`, or install it outside the project to avoid changing application dependencies:
+Use [visual-qa.mjs](../../scripts/visual-qa.mjs) with a local production server. Supply an installed Puppeteer module or install it outside the project.
 
 ```bash
 npm install --prefix /tmp/ecoride-browser-qa puppeteer
@@ -33,14 +55,14 @@ npm run start -- --port 3011
 In another terminal:
 
 ```bash
-PUPPETEER_MODULE=/tmp/ecoride-browser-qa/node_modules/puppeteer/lib/puppeteer/puppeteer.js \
+PUPPETEER_MODULE="$(node -p 'require.resolve("puppeteer", {paths:["/tmp/ecoride-browser-qa"]})')" \
 ECORIDE_QA_URL=http://127.0.0.1:3011 \
 npm run qa:visual
 ```
 
-Use the actual module entry path for your installed Puppeteer version. `ECORIDE_QA_OUTPUT` optionally overrides the default `/tmp/ecoride-website-visual-qa` screenshot/report directory. These variables configure the QA runner only.
+Set `PUPPETEER_EXECUTABLE_PATH` when using an existing Chrome installation. `ECORIDE_QA_OUTPUT` optionally overrides the default `/tmp/ecoride-website-visual-qa` screenshot/report directory. These variables configure the QA runner only.
 
-The runner checks nine routes at desktop/mobile widths and four extra Home widths (320, 768, 1024, 1920), including font loading, centered containers, desktop grid columns, store links against both redirect routes, badge sizes, campaign actions, mobile navigation and Escape, all six About anchors, 404 recovery, tour selection and rapid reversal, reduced motion, and the Home hero and tour copy without JavaScript. It rejects browser runtime errors and observed LCP-loading warnings. It makes only GET/HEAD requests and blocks embedded third-party frame navigation; it never submits forms. The runner writes diagnostic screenshots outside the repository. This is layout/loading regression coverage, not a Lighthouse or field Core Web Vitals score.
+The separate no-script check verifies the Home hero and fallback tour copy. It rejects browser runtime errors and observed LCP-loading warnings. It makes only GET/HEAD requests and blocks embedded third-party frame navigation; it never submits forms. The runner writes diagnostic screenshots outside the repository. This is layout/loading regression coverage, not a Lighthouse or field Core Web Vitals score.
 
 References: [Tailwind v4 migration](https://tailwindcss.com/docs/upgrade-guide), [Next.js image loading](https://nextjs.org/docs/app/api-reference/components/image).
 
