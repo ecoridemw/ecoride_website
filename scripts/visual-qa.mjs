@@ -417,6 +417,18 @@ try {
           "0px",
           route + " tour heading divider",
         );
+        if (route === "/corporate") {
+          assert.equal(
+            await page.$eval("#tour h2", (heading) => heading.textContent),
+            "Corporate - in Ecoride Rider",
+          );
+          assert.deepEqual(
+            await page.$$eval("#tour h2 a", (links) =>
+              links.map((link) => [link.innerText, link.getAttribute("href")]),
+            ),
+            [["Ecoride Rider", "/ride"]],
+          );
+        }
         const steps = screens[route];
         assert.ok(metrics.lazy >= steps.length);
         assert.equal(
