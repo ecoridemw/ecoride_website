@@ -401,3 +401,7 @@ header:has(+ main .campaign) > div {
     display: none;
   }
 }
+.product-tour[data-audience="driver"] {
+  --signal: #ff9387;
+  --stage: #391318;
+}
