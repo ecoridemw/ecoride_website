@@ -10,6 +10,17 @@ First inspect at least two comparable files or features already present in the r
 
 Repository conventions take precedence over generic Next.js or React conventions unless they introduce a correctness, security, or maintainability problem. When deviating from an existing pattern, explain the reason.
 
+## Website release numbering
+
+Use the same padded format as Admin. The major has one digit, the minor two and the build three. Validate the shape with `^[0-9]\.[0-9]{2}\.[0-9]{3}$` and limit the build to 000–099. No prefix or suffix. Increment in decimal. After `1.04.099` comes `1.05.000`. After `1.99.099` comes `2.00.000`. Stop at `9.99.099` for a policy decision.
+
+The legacy sequence ends at [1.0.4.6](.commits/1.0.4.6.txt). [1.04.070](.commits/1.04.070.md) replaces the planned 1.0.4.7. The dependency PR took 070 and 19 redesign PRs took 071–089. See the [release inventory](.commits/1.04.089.md). Preserve historical filenames and tag targets.
+
+1. Fetch main and tags. Compare the last tagged tree with origin/main and cross-check merged PRs on GitHub. Count each PR delivered into main once, including documentation. For an atomic stack, count each merged member in dependency order even if the first-parent log has one merge. Exclude intermediate branch syncs, already recorded work and a batch PR whose sole purpose is release bookkeeping. Test reruns consume no numbers.
+2. For each build, add a UTF-8 Markdown note at `.commits/<version>.md`. Run `sh .commits/create-commits-unix.sh <version>` or `pwsh -File .commits/create-commits-powershell.ps1 -Version <version>`. Fill in the source range, issue, PR, changed paths, compatibility and actual checks. Expand major and minor notes with rollout and migration details. Readers prefer Markdown and retain historical text fallback.
+3. Stamp the private website package in `package.json`, the root of `package-lock.json` and its `packages[""]` entry. Keep the README badge and note link in sync. Preserve padding exactly. Avoid npm version normalization and dependency churn. Verify all three values and the note path before tagging.
+4. Use an unprefixed annotated tag for the authorized release tip. Never move published tags. Confirm the remote target and bring local main up to date by fast-forward. A release note alone grants no permission to publish, merge or deploy.
+
 ## Discover the repository before editing
 
 Before making changes:
@@ -142,11 +153,12 @@ The currently configured completion checks are:
 ```bash
 npm install
 npm run lint
-npx tsc --noEmit
+npm run typecheck -- --incremental false
+npx tsc --noEmit --incremental false
 npm run build
 ```
 
-For a clean unchanged lockfile, `npm ci` may replace `npm install`. The repository currently has no `test` or `typecheck` npm script; `npx tsc --noEmit` uses the locally installed compiler for type-checking. Run `npm run test` only after a test script exists. If tests are relevant but no harness is configured, add one only when within task scope; otherwise report the gap rather than inventing a passing command.
+For a clean unchanged lockfile, `npm ci` may replace `npm install`. The typecheck script runs tsgo. The separate tsc check uses the TypeScript compiler. There is no test script. For website journeys use [the browser runner](docs/testing/website-layout.md). The page-primitives and page-tours script targets are absent. Record validation limits explicitly.
 
 A task is complete only when:
 
