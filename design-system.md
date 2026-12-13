@@ -736,3 +736,7 @@ These decisions are considered active and settled unless intentionally changed:
 If a future change improves one page but weakens the system, the change is incomplete.
 
 The Ecoride design system should optimize for route-specific strength and system-wide consistency at the same time.
+
+## Photographic introductions and product tours
+
+The approved campaign replaces the previous gallery and hero rules on Home, Ride, Drive and Corporate. Use Plus Jakarta Sans at weight 800 with fluid display sizes, a full-width portrait, a contrast scrim and a coral full stop. Keep faces clear of the headline and reframe above the copy on small screens. Use the shared content width, campaign gutter and easing tokens. Manual story changes keep store actions stable while someone reads. Show both stores with their official badges. Keep marketing photos separate from real, privacy-checked product captures. Use perspective only for secondary screens. Honour reduced motion and provide a readable server-rendered first step.

@@ -145,3 +145,325 @@
     scroll-margin-top: 7rem;
   }
 }
+
+.story-width {
+  width: min(var(--content-max-width), 100% - 2 * var(--story-gutter));
+  margin-inline: auto;
+}
+.story-heading {
+  font-size: clamp(2.25rem, 4.4vw, 4.5rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.055em;
+}
+.campaign {
+  --film: rgb(0 20 18 / 0.56);
+  --shade: #082d2c;
+  height: clamp(41rem, 56.25vw, 64rem);
+}
+.campaign[data-audience="driver"] {
+  --film: rgb(116 10 19 / 0.92);
+  --shade: #57111a;
+}
+.campaign[data-audience="corporate"] {
+  --film: rgb(12 36 86 / 0.88);
+  --shade: #0f214c;
+}
+.campaign-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 70% 30%;
+  opacity: 0;
+}
+.campaign-image[data-active="true"] {
+  opacity: 1;
+}
+.campaign::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.7),
+      transparent 24%,
+      transparent 72%,
+      rgb(0 0 0 / 0.42)
+    ),
+    linear-gradient(
+      90deg,
+      var(--film),
+      color-mix(in srgb, var(--film) 75%, transparent) 31%,
+      transparent 66%
+    );
+}
+.story-copy h1 span {
+  display: inline-block;
+  height: 0.16em;
+  width: 0.16em;
+  margin-left: 0.045em;
+  border-radius: 50%;
+  background: currentColor;
+}
+.story-controls {
+  inset-inline: 0;
+}
+.story-copy h1 {
+  font-size: clamp(4rem, 7.8vw, 8.5rem);
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+.story-copy p {
+  font-size: clamp(1.125rem, 1.65vw, 1.625rem);
+  line-height: 1.45;
+  letter-spacing: -0.025em;
+  max-width: min(39vw, 32rem);
+}
+.stores a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+.stores img {
+  width: auto;
+  height: clamp(2.5rem, 4vw, 3.875rem);
+}
+@media (width < 48rem) {
+  .campaign {
+    height: auto;
+  }
+  .campaign .story-width {
+    min-height: clamp(43rem, 94svh, 54rem);
+    padding-top: 19rem;
+  }
+  .campaign-image {
+    object-position: 78% 25%;
+    height: 68% !important;
+  }
+  .campaign-image[data-photo="passenger"] {
+    object-position: 86% 25%;
+  }
+  .campaign::before {
+    background: linear-gradient(
+      180deg,
+      rgb(0 0 0 / 0.55),
+      transparent 18%,
+      transparent 32%,
+      var(--shade) 68%
+    );
+  }
+  .story-copy h1 {
+    font-size: clamp(3.125rem, 13vw, 5rem);
+  }
+  .story-copy p {
+    max-width: 26rem;
+    font-size: 1rem;
+  }
+  .stores img {
+    width: 100%;
+    height: auto;
+  }
+  .stores {
+    display: grid;
+    grid-template-columns: minmax(0, 180fr) minmax(0, 201fr);
+    max-width: 20rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .campaign-image {
+    transition:
+      opacity 0.7s,
+      transform 4s var(--story-ease);
+  }
+  .campaign-image[data-active="true"] {
+    transform: scale(1.025);
+  }
+  .story-copy {
+    animation: story-enter 0.65s var(--story-ease);
+  }
+  @keyframes story-enter {
+    from {
+      transform: translateY(1.5rem);
+    }
+  }
+}
+@media (scripting: none) {
+  .story-controls {
+    display: none;
+  }
+  header.sticky {
+    position: relative;
+  }
+}
+
+.product-tour {
+  --signal: #80f4cd;
+  --stage: #082d2c;
+  background: var(--stage);
+  color: white;
+  overflow: clip;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone-stage[data-revealed] {
+    animation: unfold 1s var(--story-ease);
+  }
+  @keyframes unfold {
+    from {
+      transform: perspective(80rem) rotateY(-24deg) translateY(5%) scale(0.9);
+    }
+  }
+}
+.phone-stage {
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  perspective: 80rem;
+  position: relative;
+}
+.phone-stage::before {
+  content: "";
+  position: absolute;
+  width: 75%;
+  aspect-ratio: 1/1.3;
+  border: clamp(1rem, 4vw, 4rem) solid var(--signal);
+  border-radius: 50%;
+  outline: 1px solid var(--signal);
+  outline-offset: 2rem;
+  opacity: 0.18;
+  transform: rotate(38deg);
+  z-index: -1;
+}
+.phone {
+  grid-area: 1/1;
+  position: relative;
+  width: clamp(11rem, 20vw, 19rem);
+  opacity: 0;
+  transform: translateX(-65%) rotateY(35deg) rotate(-14deg) scale(0.75);
+  pointer-events: none;
+}
+.phone[data-position="next"] {
+  opacity: 0.84;
+  transform: translateX(55%) rotateY(-22deg) rotate(11deg) scale(0.89)
+    scale(var(--phone-zoom, 1));
+  z-index: 1;
+}
+.phone[data-position="current"] {
+  opacity: 1;
+  z-index: 2;
+  transform: translateX(-23%) rotateY(5deg) rotate(-4deg)
+    scale(var(--phone-zoom, 1));
+  filter: drop-shadow(0 1rem 1rem #0006);
+}
+@media (hover: hover) and (pointer: fine) {
+  #tour .phone {
+    width: min(20vw, 19rem);
+  }
+  @media (width < 48rem) {
+    #tour .phone {
+      width: min(40vw, 11rem);
+    }
+  }
+  #tour .phone:is([data-position="current"], [data-position="next"]) {
+    pointer-events: auto;
+  }
+  #tour .phone:hover {
+    --phone-zoom: 1.1;
+    z-index: 3;
+    opacity: 1;
+  }
+}
+.tap {
+  position: absolute;
+  translate: -50% -50%;
+  width: 10%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.55);
+  border: 2px solid white;
+  box-shadow: 0 0 0 2px var(--stage);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .phone {
+    transition:
+      transform 0.8s var(--story-ease),
+      opacity 0.45s;
+  }
+  .phone-stage[data-revealed] .tap {
+    animation: press 1.4s ease-out 2;
+  }
+  @keyframes press {
+    0%,
+    100% {
+      scale: 1;
+    }
+    25% {
+      scale: 0.72;
+    }
+    65% {
+      box-shadow:
+        0 0 0 2px var(--stage),
+        0 0 0 0.8rem #fff6;
+    }
+  }
+}
+@media (scripting: none) {
+  .tour-actions {
+    display: none;
+  }
+}
+.product-tour[data-audience="driver"] {
+  --signal: #ff9387;
+  --stage: #391318;
+}
+.product-tour[data-audience="corporate"] {
+  --signal: #a5d8ff;
+  --stage: #0f214c;
+}
+
+/* Connect the three payout milestones, keeping the full path visible without motion. */
+.payout-track li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 1.75rem;
+  left: 1.75rem;
+  height: 100%;
+  width: 2px;
+  background: var(--bg-color-primary);
+}
+
+@media (width >= 48rem) {
+  .payout-track li:not(:last-child)::before {
+    height: 2px;
+    width: 100%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .payout-track {
+      view-timeline-name: --payout;
+    }
+    .payout-track li:not(:last-child)::before {
+      transform-origin: top left;
+      animation: connect-payout linear both;
+      animation-timeline: --payout;
+      animation-range: entry 0% entry 50%;
+    }
+    .payout-track li:nth-child(2)::before {
+      animation-range: entry 50% entry 100%;
+    }
+    @keyframes connect-payout {
+      from {
+        transform: scaleY(0);
+      }
+    }
+    @media (width >= 48rem) {
+      @keyframes connect-payout {
+        from {
+          transform: scaleX(0);
+        }
+      }
+    }
+  }
+}

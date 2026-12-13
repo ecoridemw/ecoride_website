@@ -14,9 +14,7 @@ export const LegalPage = async ({ slug }: LegalPageProps) => {
 
   return (
     <PublicLayout pageKey="about" tone="light">
-      <section className="mx-auto max-w-content-wide px-4 pb-20 pt-2 md:px-6 md:pt-4 lg:px-8">
-        <LegalDocumentView document={document} slug={slug} />
-      </section>
+      <LegalDocumentView document={document} slug={slug} />
     </PublicLayout>
   );
 };
