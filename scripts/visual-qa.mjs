@@ -205,7 +205,7 @@ async function jumpToSection(page, selector) {
   });
   // Chrome can report the final pixel before smooth scrolling has finished.
   const scroll = await page.evaluateHandle(() => {
-    const state = { ended: false };
+    const state = { start: scrollY, ended: false };
     document.addEventListener(
       "scrollend",
       () => {
@@ -218,7 +218,8 @@ async function jumpToSection(page, selector) {
   await page.keyboard.press("Enter");
   await page.waitForFunction(
     (hash, scroll) => {
-      if (!scroll.ended) return false;
+      // An already aligned target does not trigger a scroll event.
+      if (scrollY !== scroll.start && !scroll.ended) return false;
       const target = document.getElementById(hash.slice(1));
       if (!target || location.hash !== hash) return false;
       const { top } = target.getBoundingClientRect();
