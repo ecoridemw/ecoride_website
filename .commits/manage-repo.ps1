@@ -5,16 +5,16 @@
 # .\.commits\manage-repo.ps1
 
 # # Complete release (recommended)
-# pwsh .\.commits\manage-repo.ps1 -Action release -Version v0.1.0-alpha -Deploy public -Release private
+# pwsh .\.commits\manage-repo.ps1 -Action release -Version 1.04.089 -Deploy public -Release private
 
 # # Individual steps
 # pwsh .\.commits\manage-repo.ps1 -Action add
-# pwsh .\.commits\manage-repo.ps1 -Action commit -Version v0.1.0-alpha
+# pwsh .\.commits\manage-repo.ps1 -Action commit -Version 1.04.089
 # pwsh .\.commits\manage-repo.ps1 -Action push
-# pwsh .\.commits\manage-repo.ps1 -Action tag -Version v0.1.0-alpha
+# pwsh .\.commits\manage-repo.ps1 -Action tag -Version 1.04.089
 
 # # Custom remote/branch
-# pwsh .\.commits\manage-repo.ps1 -Action release -Version v0.1.0-alpha -Remote upstream -Branch develop -Type minor -Deploy public -Release private
+# pwsh .\.commits\manage-repo.ps1 -Action release -Version 1.04.089 -Remote upstream -Branch develop -Type minor -Deploy public -Release private
 
 param(
     [Parameter(Mandatory=$false)]
@@ -64,18 +64,20 @@ function Write-Error {
     Write-Host "----------------------------------------" -ForegroundColor Red
 }
 
-# Get available versions from .commits directory
-function Get-AvailableVersions {
-    $commitsDir = Join-Path $PSScriptRoot "."
-    $txtFiles = Get-ChildItem -Path $commitsDir -Filter "*.txt" | Where-Object { $_.Name -match '\d+\.\d+\.\d+.*\.txt$' }
-    
-    $versions = @()
-    foreach ($file in $txtFiles) {
-        $versionName = $file.BaseName
-        $versions += $versionName
+# Preserve old numeric text notes while preferring the Markdown continuation.
+function Get-VersionNote {
+    param([string]$VersionNumber)
+    if ($VersionNumber -notmatch '^[0-9]+(\.[0-9]+){2,3}$') { return }
+    foreach ($extension in 'md', 'txt') {
+        $path = Join-Path $PSScriptRoot "$VersionNumber.$extension"
+        if (Test-Path -LiteralPath $path -PathType Leaf) { return $path }
     }
-    
-    return $versions | Sort-Object
+}
+
+function Get-AvailableVersions {
+    Get-ChildItem -LiteralPath $PSScriptRoot -File |
+        Where-Object { $_.Name -match '^[0-9]+(\.[0-9]+){2,3}\.(md|txt)$' } |
+        Select-Object -ExpandProperty BaseName | Sort-Object -Unique
 }
 
 # Display available versions
@@ -87,12 +89,12 @@ function Show-AvailableVersions {
     
     if ($versions.Count -eq 0) {
         Write-Warning "No version files found in .commits/ directory"
-        Write-Info "Expected format: v*.txt (e.g., v0.1.0-alpha.txt)"
+        Write-Info "Expected format: 1.04.089.md"
         return $false
     }
     
     foreach ($version in $versions) {
-        $filePath = Join-Path $PSScriptRoot "$version.txt"
+        $filePath = Get-VersionNote $version
         $fileInfo = Get-Item $filePath
         Write-Host "  📦 $version" -ForegroundColor Yellow
         Write-Host "     Created: $($fileInfo.CreationTime)" -ForegroundColor DarkGray
@@ -107,10 +109,10 @@ function Show-AvailableVersions {
 function Test-VersionExists {
     param([string]$VersionNumber)
     
-    $versionFile = Join-Path $PSScriptRoot "$VersionNumber.txt"
+    $versionFile = Get-VersionNote $VersionNumber
     
-    if (-not (Test-Path $versionFile)) {
-        Write-Error "Version file not found: $versionFile"
+    if (-not $versionFile) {
+        Write-Error "Version file not found: $VersionNumber"
         Write-Info "Available versions:"
         $versions = Get-AvailableVersions
         foreach ($v in $versions) {
@@ -174,7 +176,7 @@ function Invoke-GitAdd {
 function Invoke-GitCommit {
     param([string]$VersionNumber)
     
-    $commitMessageFile = Join-Path $PSScriptRoot "$VersionNumber.txt"
+    $commitMessageFile = Get-VersionNote $VersionNumber
     
     Write-Info "Committing with message from: $commitMessageFile"
     
@@ -199,6 +201,27 @@ function Invoke-GitCommit {
     }
 }
 
+function Test-NewTag {
+    param([string]$VersionNumber, [string]$Remote)
+    if ($VersionNumber -cnotmatch '^[0-9]\.[0-9]{2}\.0[0-9]{2}$') {
+        Write-Error "Expected a website build such as 1.04.089"
+        return $false
+    }
+
+    $ref = "refs/tags/$VersionNumber"
+    git show-ref --verify --quiet $ref
+    if ($LASTEXITCODE -ne 1) {
+        Write-Error "Tag $VersionNumber already exists or local lookup failed"
+        return $false
+    }
+    git ls-remote --exit-code --refs $Remote $ref | Out-Null
+    if ($LASTEXITCODE -ne 2) {
+        Write-Error "Tag $VersionNumber already exists or remote lookup failed"
+        return $false
+    }
+    return $true
+}
+
 # Create and push tag
 function Invoke-GitTag {
     param(
@@ -208,22 +231,10 @@ function Invoke-GitTag {
     
     Write-Info "Creating tag: $VersionNumber"
     
-    # Check if tag already exists
-    $existingTag = git tag -l $VersionNumber
-    if ($existingTag) {
-        Write-Warning "Tag $VersionNumber already exists locally"
-        $response = Read-Host "Do you want to delete and recreate it? ([y]/N)"
-        if ($response -eq 'y' -or $response -eq 'Y' -or $response -eq '') {
-            git tag -d $VersionNumber
-            Write-Info "Deleted existing local tag"
-        } else {
-            Write-Info "Skipping tag creation"
-            return $false
-        }
-    }
-    
+    if (-not (Test-NewTag $VersionNumber $Remote)) { return $false }
+
     # Create annotated tag with message from file
-    $tagMessageFile = Join-Path $PSScriptRoot "$VersionNumber.txt"
+    $tagMessageFile = Get-VersionNote $VersionNumber
     git tag -a $VersionNumber -F $tagMessageFile
     
     if ($LASTEXITCODE -eq 0) {
@@ -231,7 +242,7 @@ function Invoke-GitTag {
         
         # Push tag to remote
         Write-Info "Pushing tag to $Remote..."
-        git push $Remote $VersionNumber --force
+        git push $Remote "refs/tags/$VersionNumber"
         
         if ($LASTEXITCODE -eq 0) {
             Write-Success "Tag pushed to $Remote"
@@ -248,7 +259,7 @@ function Invoke-GitTag {
     # Create GitHub release using CLI if -Type is "major"
     if ($Type -eq "major") {
         Write-Info "Creating GitHub release for major version..."
-        $releaseMessageFile = Join-Path $PSScriptRoot "$VersionNumber.txt"
+        $releaseMessageFile = Get-VersionNote $VersionNumber
         gh release create "$VersionNumber" --title "$VersionNumber" --notes-file $releaseMessageFile --target dev/paulnamalomba
         
         if ($LASTEXITCODE -eq 0) {
@@ -256,7 +267,7 @@ function Invoke-GitTag {
             
             # Push tag to remote
             # Write-Info "Pushing release to $Remote..."
-            # # git push $Remote $VersionNumber --force
+            # # git push $Remote "refs/tags/$VersionNumber"
             
             if ($LASTEXITCODE -eq 0) {
                 Write-Success "Release pushed to $Remote"
@@ -358,7 +369,7 @@ function Invoke-Release {
     
     Write-Host ""
     Write-Host "========================================" -ForegroundColor Cyan
-    Write-Host "  Ecoride Admin Release: $VersionNumber" -ForegroundColor Yellow
+    Write-Host "  Ecoride Website Release: $VersionNumber" -ForegroundColor Yellow
     Write-Host "========================================" -ForegroundColor Cyan
     Write-Host ""
     
@@ -366,13 +377,15 @@ function Invoke-Release {
     if (-not (Test-GitRepository)) { return }
     if (-not (Test-VersionExists -VersionNumber $VersionNumber)) { return }
     
+    if (-not (Test-NewTag $VersionNumber $Remote)) { return }
+
     # Show current status
     Show-GitStatus
     
     # Confirm
     Write-Warning "This will:"
     Write-Host "  1. Stage all changes (git add .)" -ForegroundColor Yellow
-    Write-Host "  2. Commit with message from .commits/$VersionNumber.txt" -ForegroundColor Yellow
+    Write-Host "  2. Commit with message from $(Get-VersionNote $VersionNumber)" -ForegroundColor Yellow
     Write-Host "  3. Create tag $VersionNumber" -ForegroundColor Yellow
     Write-Host "  4. Push to $Remote/$Branch" -ForegroundColor Yellow
     Write-Host "  5. Push tag $VersionNumber to $Remote" -ForegroundColor Yellow
@@ -427,7 +440,7 @@ switch ($Action.ToLower()) {
     "release" {
         if ([string]::IsNullOrWhiteSpace($Version)) {
             Write-Error "Version number required for release action"
-            Write-Info "Usage: .\manage-repo.ps1 -Action release -Version v0.1.0-alpha"
+            Write-Info "Usage: .\manage-repo.ps1 -Action release -Version 1.04.089"
             Write-Host ""
             Show-AvailableVersions
             exit 1
@@ -444,7 +457,7 @@ switch ($Action.ToLower()) {
     "commit" {
         if ([string]::IsNullOrWhiteSpace($Version)) {
             Write-Error "Version number required for commit action"
-            Write-Info "Usage: .\manage-repo.ps1 -Action commit -Version v0.1.0-alpha"
+            Write-Info "Usage: .\manage-repo.ps1 -Action commit -Version 1.04.089"
             exit 1
         }
         
@@ -456,7 +469,7 @@ switch ($Action.ToLower()) {
     "tag" {
         if ([string]::IsNullOrWhiteSpace($Version)) {
             Write-Error "Version number required for tag action"
-            Write-Info "Usage: .\manage-repo.ps1 -Action tag -Version v0.1.0-alpha"
+            Write-Info "Usage: .\manage-repo.ps1 -Action tag -Version 1.04.089"
             exit 1
         }
         
@@ -483,21 +496,21 @@ switch ($Action.ToLower()) {
         Write-Host "  status     - Show git status"
         Write-Host "  release    - Complete release workflow (add, commit, push, tag)"
         Write-Host "  add        - Stage all changes (git add .)"
-        Write-Host "  commit     - Commit with version message (git commit -F .commits/VERSION.txt)"
+        Write-Host "  commit     - Commit with version message (git commit -F .commits/VERSION.md)"
         Write-Host "  tag        - Create and push tag"
         Write-Host "  push       - Push to remote branch"
         Write-Host "  help       - Show this help message"
         Write-Host ""
         Write-Host "Parameters:" -ForegroundColor Yellow
-        Write-Host "  -Version   - Version number (e.g., v0.1.0-alpha)"
+        Write-Host "  -Version   - Version number (e.g., 1.04.089)"
         Write-Host "  -Remote    - Git remote name (default: origin)"
         Write-Host "  -Branch    - Git branch name (default: main)"
         Write-Host ""
         Write-Host "Examples:" -ForegroundColor Yellow
         Write-Host "  .\manage-repo.ps1 -Action list"
-        Write-Host "  .\manage-repo.ps1 -Action release -Version v0.1.0-alpha"
-        Write-Host "  .\manage-repo.ps1 -Action commit -Version v0.1.0-alpha"
-        Write-Host "  .\manage-repo.ps1 -Action tag -Version v0.1.0-alpha -Remote origin"
+        Write-Host "  .\manage-repo.ps1 -Action release -Version 1.04.089"
+        Write-Host "  .\manage-repo.ps1 -Action commit -Version 1.04.089"
+        Write-Host "  .\manage-repo.ps1 -Action tag -Version 1.04.089 -Remote origin"
         Write-Host ""
     }
     
