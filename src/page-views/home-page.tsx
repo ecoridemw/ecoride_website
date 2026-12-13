@@ -12,7 +12,7 @@ export const HomePage = () => (
     <RideStories
       stories={[
         {
-          photo: "rider",
+          photo: "passenger",
           audience: "rider",
           title: ["A ride", "simplified"],
           text: "Book a ride, choose how to pay and share your trip with the people you trust.",
