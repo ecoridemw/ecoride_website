@@ -1,6 +1,6 @@
 {
   "name": "ecoride-website",
-  "version": "1.04.091",
+  "version": "1.04.092",
   "private": true,
   "scripts": {
     "dev": "next dev",
