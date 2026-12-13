@@ -57,3 +57,53 @@ export const riderSteps: TourStep[] = [
     tap: [84, 72],
   },
 ];
+
+export const driverSteps: TourStep[] = [
+  {
+    screen: "online",
+    label: "Home",
+    heading: "Start your shift",
+    copy: "Check your current vehicle on Home. When you’re ready for ride requests, switch from offline to online.",
+    alt: "Driver Home showing the offline switch and example seven-day earnings of MWK 346,791",
+    tap: [86, 24],
+  },
+  {
+    screen: "shift",
+    label: "Trips",
+    heading: "Look back at a shift",
+    copy: "Open Shift Summary to see closed shifts, newest first. Tap a shift to review the trips you took.",
+    alt: "Closed shifts with trip counts and totals",
+    tap: [84, 41],
+  },
+  {
+    screen: "details",
+    label: "Earnings",
+    heading: "Check a fare",
+    copy: "Open a trip to review the pickup, drop-off and fare. Tap Earnings statement for a breakdown of what you earned.",
+    alt: "Sample Trip Details with the Earnings statement button",
+    tap: [48, 62],
+  },
+  {
+    screen: "favorites",
+    label: "Riders",
+    heading: "See familiar faces",
+    copy: "Open Favorite Riders to see who saved you for a future trip and how many rides you’ve shared.",
+    alt: "Favorite Riders showing example riders and shared trips",
+  },
+  {
+    screen: "account",
+    label: "Account",
+    heading: "Manage your account",
+    copy: "Open Profile for account settings and support. Under Financials & Compliance, tap Payout Methods.",
+    alt: "Driver profile with security, help and payout options",
+    tap: [47, 80],
+  },
+  {
+    screen: "payout",
+    label: "Payouts",
+    heading: "Choose a payout method",
+    copy: "Add your mobile money or bank details in the Driver app. Choose a default method and save it for your payouts.",
+    alt: "Add Payout Method with mobile money providers and a bank option",
+    tap: [31, 22],
+  },
+];
