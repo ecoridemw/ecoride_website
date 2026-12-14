@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecoride · Three design directions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f4;color:#132723;font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1960px;margin:auto;padding:clamp(16px,3vw,56px)}
+header,nav,.switch,.controls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+header,.controls{justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #d3dbd7;padding-bottom:22px;margin-bottom:24px}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(26px,3vw,48px);letter-spacing:-.055em;line-height:1.12}
+header p{font-size:14px;color:#50625d}
+nav,.switch{background:#e6ebe7;padding:4px;border-radius:14px}
+button{cursor:pointer;border:0;font:inherit;font-size:14px;font-weight:600;color:inherit;background:transparent;min-height:44px;padding:0 16px;border-radius:11px}
+button[aria-pressed=true]{color:#fff;background:#143f35}
+button:hover:not([aria-pressed=true]){background:#ffffffa6}
+:focus-visible{outline:3px solid #b94322;outline-offset:3px}
+section{display:grid;gap:clamp(14px,1.5vw,32px);margin:36px auto 0;grid-template-columns:repeat(3,minmax(0,1fr))}
+figure[hidden]{display:none}
+section.single{grid-template-columns:1fr;max-width:1250px;margin-top:18px}
+figure button{padding:0;display:block;width:100%;line-height:0;border-radius:8px;overflow:hidden;cursor:zoom-in;box-shadow:0 1px 3px #142e231c}
+.single figure button{cursor:zoom-out}
+img{width:100%;height:auto;display:block}
+figcaption{margin-top:20px;max-width:48em}
+h2{font-size:23px;letter-spacing:-.04em}
+figcaption p{margin:5px 0 12px;color:#465c54;max-width:52ch}
+.single figcaption p{max-width:80ch}
+a{color:#17604f;font-size:14px;text-underline-offset:4px}
+footer{margin-top:36px;padding-top:18px;border-top:1px solid #d3dbd7;color:#53665f;font-size:14px}
+@media(max-width:980px){section{grid-template-columns:1fr;gap:36px;margin-top:22px}button{padding:0 10px;font-size:13px}nav,.switch{gap:0}figcaption{margin-top:12px}}
+@media(max-width:400px){button{padding:0 7px}nav,.switch{max-width:100%}}
+</style>
+<main>
+<header><h1>Three ways to tell Ecoride’s story</h1><p>Desktop concepts · 1536 × 1024</p></header>
+<div class="controls">
+<nav aria-label="Page"><button aria-pressed="true">Home</button><button>Ride</button><button>Drive</button><button>Corporate</button></nav>
+<div class="switch" role="group" aria-label="Design direction"><button aria-pressed="true">Compare</button><button>A · People</button><button>B · Product</button><button>C · Places</button></div>
+</div>
+<section aria-label="Previews">
+<figure data-design="people"><button><img width="1536" height="1024" src="people-home.jpg" alt="People concept for Home"></button><figcaption><h2>A · People</h2><p>Lead with a face and a familiar journey. A change of audience would bring a new portrait into view, with the app tour just below.</p><a href="people-home.jpg">Open full size</a></figcaption></figure>
+<figure data-design="product"><button><img width="1536" height="1024" src="product-home.jpg" alt="Product concept for Home"></button><figcaption><h2>B · Product</h2><p>Put the real apps in the foreground. Selecting a step would bring its phone forward and show where to tap next.</p><a href="product-home.jpg">Open full size</a></figcaption></figure>
+<figure data-design="places"><button><img width="1536" height="1024" src="places-home.jpg" alt="Places concept for Home"></button><figcaption><h2>C · Places</h2><p>Tell the story through a miniature Malawi. Visitors would follow the car from a market pickup to a meeting, with a different scene for each page.</p><a href="places-home.jpg">Open full size</a></figcaption></figure>
+</section>
+<footer>Choose a page, then select a preview to enlarge it. Each image shows the opening screen. The controls inside the images and proposed motion are illustrative. Campaign portraits and miniature scenes are generated. Phone screens come from Ecoride.</footer>
+</main>
+<script>
+const figures = [...document.querySelectorAll("figure")];
+const pages = [...document.querySelectorAll("nav button")];
+const choices = [...document.querySelectorAll(".switch button")];
+let route = 0, selection = 0;
+function update() {
+  const page = pages[route].textContent;
+  pages.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===route)));
+  choices.forEach((b,i)=>b.setAttribute("aria-pressed",String(i===selection)));
+  document.querySelector("section").classList.toggle("single",selection!==0);
+  figures.forEach((f,i)=>{
+    const name = f.dataset.design, img = f.querySelector("img");
+    const filename = name+"-"+page.toLowerCase()+".jpg";
+    f.hidden = selection!==0 && selection!==i+1;
+    f.querySelector("a").href = filename;
+    img.src = filename;
+    img.alt = f.querySelector("h2").textContent+" · "+page;
+    f.querySelector("button").setAttribute("aria-label",selection ? "Return to comparison" : "Enlarge "+img.alt);
+  });
+}
+pages.forEach((b,i)=>b.onclick=()=>{route=i;update()});
+choices.forEach((b,i)=>b.onclick=()=>{selection=i;update()});
+figures.forEach((f,i)=>f.querySelector("button").onclick=()=>{selection=selection?0:i+1;update();f.scrollIntoView({block:"nearest"})});
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&selection){selection=0;update();choices[0].focus()}});
+update();
+</script>
+</html>

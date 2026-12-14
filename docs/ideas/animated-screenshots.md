@@ -15,12 +15,12 @@ This document provides a complete reference for all APIs in the Ecoride platform
   - [1. Performance and LCP (The Biggest Factor)](#1-performance-and-lcp-the-biggest-factor)
   - [2. Device Battery and Data Usage](#2-device-battery-and-data-usage)
   - [3. Mobile Autoplay Restrictions](#3-mobile-autoplay-restrictions)
-  - [Here is a conceptual example of how we can build a lightweight "App Flow" component:](#here-is-a-conceptual-example-of-how-we-can-build-a-lightweight-app-flow-component)
+  - [Here is a conceptual example of how we can build a lightweight "App Flow" component](#here-is-a-conceptual-example-of-how-we-can-build-a-lightweight-app-flow-component)
   - [When would video make sense?](#when-would-video-make-sense)
   - [Data flow for each card](#data-flow-for-each-card)
     - [Card 1 - Ride Booking Flow](#card-1---ride-booking-flow)
     - [Card 2 - Payment Flows](#card-2---payment-flows)
-  - [Card 3 - Safety and Ride-Sharing Flows](#card-3---safety-and-ride-sharing-flows)
+    - [Card 3 - Safety and Ride-Sharing Flows](#card-3---safety-and-ride-sharing-flows)
 
 ---
 
@@ -112,7 +112,7 @@ The only time we should use video for this is if we need to show complex, fluid 
 - **Image 2:** When a user selects a non-cash payment method, we can show a direct charge flow where they enter their mobile money number or bank details directly within our app. This avoids redirecting them to external sites and provides a smoother experience.
 - **Image 3:** Ridehub Wallet Focused, where credits can be loaded from referrals and manual topups.
 
-## Card 3 - Safety and Ride-Sharing Flows
+### Card 3 - Safety and Ride-Sharing Flows
 
 - **Image 1:** Users can share a ride with trusted contacts from their phone, including splitting ride fares and coordinating pickup locations (to come multi-pickup locations in the recent update)
 - **Image 2:** Users can also share their ride details (ETA, driver info) with non-users via SMS or WhatsApp, allowing them to keep friends and family informed without needing to download the app.
