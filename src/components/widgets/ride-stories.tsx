@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BaseButton } from "@/components/ui/base-button";
 import { appSettings } from "@/config/app-settings";
 import { ArrowRightIcon } from "@/icons";
 
@@ -10,6 +11,7 @@ export type Story = {
   title: [string, string];
   text: string;
   audience: "rider" | "driver" | "corporate";
+  action?: { label: string; href: string };
 };
 
 const audienceLabels: Record<Story["audience"], string> = {
@@ -75,13 +77,45 @@ export const StepArrows = ({
 export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
   const [index, setIndex] = useState(0);
   const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
-  const { title, text, audience, photo } = stories[index];
+  const section = useRef<HTMLElement>(null);
+  const { title, text, audience, photo, action } = stories[index];
   const multiple = stories.length > 1;
+
+  // Trackpad swipes arrive as horizontal wheel events, not pointer events.
+  // Move one story per gesture and block the browser's back/forward swipe.
+  useEffect(() => {
+    const element = section.current;
+    if (!element || !multiple) return;
+    let travel = 0;
+    let locked = false;
+    let quiet: ReturnType<typeof setTimeout> | undefined;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      clearTimeout(quiet);
+      quiet = setTimeout(() => {
+        travel = 0;
+        locked = false;
+      }, 250);
+      if (locked) return;
+      travel += event.deltaX;
+      if (Math.abs(travel) < 60) return;
+      locked = true;
+      const delta = travel > 0 ? 1 : -1;
+      setIndex((i) => (i + delta + stories.length) % stories.length);
+    };
+    element.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      clearTimeout(quiet);
+      element.removeEventListener("wheel", onWheel);
+    };
+  }, [multiple, stories.length]);
   const hasMultipleAudiences = stories.some(
     (story) => story.audience !== stories[0].audience,
   );
   return (
     <section
+      ref={section}
       className={`campaign relative isolate overflow-hidden bg-slate-950 text-white ${
         multiple ? "select-none [touch-action:pan-y_pinch-zoom]" : ""
       }`}
@@ -107,6 +141,9 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
       onLostPointerCapture={() => {
         swipe.current = null;
       }}
+      onPointerCancel={() => {
+        swipe.current = null;
+      }}
       onPointerUp={(event) => {
         const start = swipe.current;
         if (!start || event.pointerId !== start.id) return;
@@ -128,7 +165,7 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
           unoptimized
           loading={i === 0 ? "eager" : "lazy"}
           fetchPriority={i === 0 ? "high" : "low"}
-          className="campaign-image"
+          className="campaign-image pointer-events-none"
           draggable={false}
           data-active={i === index}
           data-photo={story.photo}
@@ -160,6 +197,15 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
                 <StoreLinks app={audience} />
               )}
             </div>
+            {action && (
+              <BaseButton
+                className="mt-6 gap-5 rounded-full px-6 py-4 font-bold tracking-normal text-base text-slate-950 hover:bg-slate-100 md:px-6 md:py-4 md:text-base lg:mt-8"
+                variant="solid-light"
+                href={action.href}
+              >
+                {action.label} <ArrowRightIcon className="size-6" />
+              </BaseButton>
+            )}
           </div>
         </div>
         {multiple && (

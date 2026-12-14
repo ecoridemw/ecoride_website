@@ -46,13 +46,13 @@ const variantClasses: Record<ButtonVariant, string> = {
 
 // small and other screens
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "px-3 py-1.5 text-[14px] md:px-3 md:py-1.5 md:text-[15px]",
-  md: "px-3 py-1.5 text-[14px] md:px-3 md:py-1.5 md:text-[15px]",
+  sm: "px-7 py-1.5 text-[14px] md:px-7 md:py-1.5 md:text-[16px] font-bold",
+  md: "px-7 py-1.5 text-[14px] md:px-7 md:py-1.5 md:text-[16px] font-bold",
 };
 
 // constant props for all button variants
 const baseClassName =
-  "surface-button inline-flex items-center justify-center gap-2 rounded-[6px] font-semibold tracking-[-0.02em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
+  "surface-button inline-flex items-center justify-center gap-3 rounded-[6px] font-semibold tracking-[-0.02em] transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 
 export const BaseButton = ({
   children,

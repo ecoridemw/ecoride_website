@@ -11,7 +11,7 @@ export const RidePage = () => (
         {
           photo: "passenger",
           audience: "rider",
-          title: ["Your ride,", "your way"],
+          title: ["You choose how", "You move"],
           text: "From a morning commute to a lift home, choose your ride and see the fare before you book.",
         },
         {
