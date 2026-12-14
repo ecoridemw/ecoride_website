@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { appSettings } from "@/config/app-settings";
 import { ArrowRightIcon } from "@/icons";
 
@@ -74,6 +74,7 @@ export const StepArrows = ({
 
 export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
   const [index, setIndex] = useState(0);
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
   const { title, text, audience, photo } = stories[index];
   const multiple = stories.length > 1;
   const hasMultipleAudiences = stories.some(
@@ -81,9 +82,42 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
   );
   return (
     <section
-      className="campaign relative isolate overflow-hidden bg-slate-950 text-white"
+      className={`campaign relative isolate overflow-hidden bg-slate-950 text-white ${
+        multiple ? "select-none [touch-action:pan-y_pinch-zoom]" : ""
+      }`}
       aria-label="Ecoride in Malawi"
       data-audience={audience}
+      onPointerDown={(event) => {
+        swipe.current = null;
+        if (
+          !multiple ||
+          !event.isPrimary ||
+          event.button !== 0 ||
+          (event.target instanceof Element && event.target.closest("a, button"))
+        )
+          return;
+
+        event.currentTarget.setPointerCapture(event.pointerId);
+        swipe.current = {
+          id: event.pointerId,
+          x: event.clientX,
+          y: event.clientY,
+        };
+      }}
+      onLostPointerCapture={() => {
+        swipe.current = null;
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current;
+        if (!start || event.pointerId !== start.id) return;
+        swipe.current = null;
+        const dx = event.clientX - start.x;
+        const dy = event.clientY - start.y;
+        if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) return;
+
+        const delta = dx < 0 ? 1 : -1;
+        setIndex((i) => (i + delta + stories.length) % stories.length);
+      }}
     >
       {stories.map((story, i) => (
         <Image
@@ -95,6 +129,7 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
           loading={i === 0 ? "eager" : "lazy"}
           fetchPriority={i === 0 ? "high" : "low"}
           className="campaign-image"
+          draggable={false}
           data-active={i === index}
           data-photo={story.photo}
         />
@@ -128,37 +163,29 @@ export const RideStories = ({ stories }: { stories: [Story, ...Story[]] }) => {
           </div>
         </div>
         {multiple && (
-          <div className="story-controls mt-8 flex w-full items-center justify-between md:absolute md:bottom-10 md:w-auto">
-            <div className="relative flex items-center gap-2">
-              {stories.map((story, i) => (
-                <button
-                  type="button"
-                  className="group flex h-11 w-11 cursor-pointer items-center justify-center md:w-14"
-                  aria-label={
-                    hasMultipleAudiences
-                      ? audienceLabels[story.audience]
-                      : story.title.join(" ")
-                  }
-                  aria-current={index === i}
-                  onClick={() => setIndex(i)}
-                  key={story.photo}
-                >
-                  <span className="h-1 w-8 md:w-full rounded-full bg-white/40 group-hover:bg-white/75 group-aria-[current=true]:bg-white" />
-                </button>
-              ))}
-              <span
-                className="pointer-events-none absolute bottom-8 left-1.5 text-sm font-bold sm:static sm:ml-2"
-                aria-hidden="true"
+          <div className="story-controls mt-8 flex items-center gap-2 md:absolute md:bottom-10">
+            {stories.map((story, i) => (
+              <button
+                type="button"
+                className="group flex h-11 w-11 cursor-pointer items-center justify-center md:w-14"
+                aria-label={
+                  hasMultipleAudiences
+                    ? audienceLabels[story.audience]
+                    : story.title.join(" ")
+                }
+                aria-current={index === i}
+                onClick={() => setIndex(i)}
+                key={story.photo}
               >
-                {audienceLabels[audience]}
-              </span>
-            </div>
-            <StepArrows
-              label="story"
-              move={(delta) =>
-                setIndex((i) => (i + delta + stories.length) % stories.length)
-              }
-            />
+                <span className="h-1 w-8 md:w-full rounded-full bg-white/40 group-hover:bg-white/75 group-aria-[current=true]:bg-white" />
+              </button>
+            ))}
+            <span
+              className="pointer-events-none ml-2 text-sm font-bold"
+              aria-hidden="true"
+            >
+              {audienceLabels[audience]}
+            </span>
           </div>
         )}
       </div>

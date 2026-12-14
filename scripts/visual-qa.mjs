@@ -397,7 +397,7 @@ try {
           );
           assert.equal(
             await page.$eval(
-              ".story-controls > div > span",
+              ".story-controls > span",
               (label) => label.innerText,
             ),
             "Ride",
@@ -654,24 +654,46 @@ try {
           value: reduced ? "reduce" : "no-preference",
         },
       ]);
-      await page.setViewport({ width: reduced ? 390 : 1440, height: 900 });
+      await page.setViewport({
+        width: reduced ? 390 : 1440,
+        height: 900,
+        hasTouch: reduced,
+      });
       await page.goto(new URL(route, baseUrl).href, { waitUntil: "load" });
       await page.waitForFunction(
         () =>
           document.querySelector("header summary") !== null &&
           document.readyState === "complete",
       );
-      if (route === "/" || route === "/ride") {
+      const carousel = route === "/" || route === "/ride";
+      const selectors = await page.$$(".campaign button");
+      assert.equal(
+        selectors.length,
+        carousel ? 3 : 0,
+        route + " hero controls",
+      );
+      if (carousel) {
         const photos =
           route === "/"
             ? ["passenger", "driver", "corporate"]
             : ["passenger", "booking", "journey"];
-        for (const [direction, target] of [
-          ["Previous", 2],
-          ["Next", 0],
-          ["Next", 1],
+        for (const [distance, target] of [
+          [120, 2],
+          [-120, 0],
+          [-120, 1],
+          [12, 1],
         ]) {
-          await page.click('button[aria-label="' + direction + ' story"]');
+          const x = page.viewport().width / 2;
+          if (reduced) {
+            await page.touchscreen.touchStart(x, 240);
+            await page.touchscreen.touchMove(x + distance, 240);
+            await page.touchscreen.touchEnd();
+          } else {
+            await page.mouse.move(x, 240);
+            await page.mouse.down();
+            await page.mouse.move(x + distance, 240, { steps: 5 });
+            await page.mouse.up();
+          }
           await page.waitForSelector(
             '.campaign-image[data-photo="' +
               photos[target] +
@@ -683,7 +705,7 @@ try {
             route === "/" ? ["Ride", "Drive", "Corporate"][target] : "Ride";
           assert.equal(
             await page.$eval(
-              ".story-controls > div > span",
+              ".story-controls > span",
               (el) => el.checkVisibility() && el.innerText,
             ),
             label,
@@ -715,6 +737,11 @@ try {
                 : stores.slice(0, 2),
             );
         }
+        await selectors[0].focus();
+        await page.keyboard.press("Enter");
+        await page.waitForSelector(
+          '.campaign-image[data-photo="passenger"][data-active=true]',
+        );
       }
       await page.$eval("#tour", (el) =>
         el.scrollIntoView({ behavior: "instant" }),
@@ -745,7 +772,20 @@ try {
         );
       };
       await current(steps[0]);
-      if (!reduced) await checkPhoneHover(page);
+      const playback = await page.waitForSelector("#tour button:has(.sr-only)");
+      assert.equal(
+        await playback.evaluate(
+          (button) => button.innerText.trim().split(/\s/)[0],
+        ),
+        reduced ? "Play" : "Stop",
+      );
+      if (!reduced) {
+        await current(steps[1]);
+        await playback.click();
+        await page.click('#tour button[aria-label="Previous step"]');
+        await current(steps[0]);
+        await checkPhoneHover(page);
+      }
       const buttons = await page.$$(
         "#tour button[aria-current], #tour button.group",
       );

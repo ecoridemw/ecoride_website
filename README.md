@@ -1,6 +1,6 @@
 # Ecoride Website
 
-[![Version](https://img.shields.io/badge/version-1.04.097-blue)](.commits/1.04.097.md)
+[![Version](https://img.shields.io/badge/version-1.04.098-blue)](.commits/1.04.098.md)
 
 Ecoride’s public website for Malawi helps visitors choose an app, see how trips work and find payment, account and policy guidance. The website uses Next.js 16 App Router, React 19, strict TypeScript, Tailwind CSS 4 and Plus Jakarta Sans.
 
