@@ -22,6 +22,7 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
   );
   const playing = playback === "playing";
   const stage = useRef<HTMLDivElement>(null);
+  const visible = useRef(false);
   useEffect(() => {
     const element = stage.current;
     if (!element || !("IntersectionObserver" in window)) return;
@@ -32,9 +33,9 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
     motion.addEventListener("change", stopForReducedMotion);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.intersectionRatio >= 0.25) {
+        visible.current = entry.intersectionRatio >= 0.25;
+        if (visible.current) {
           element.dataset.revealed = "true";
-          observer.disconnect();
           setPlayback((current) =>
             current === "waiting" && !motion.matches ? "playing" : current,
           );
@@ -51,19 +52,20 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
 
   useEffect(() => {
     if (!playing) return;
+    const end = performance.now() + tourDuration;
+    let remaining = tourDuration / stepDuration;
     const timer = window.setInterval(() => {
-      if (!document.hidden) {
+      const now = performance.now();
+      if (visible.current && !document.hidden && now < end + stepDuration) {
         setActive((current) => (current + 1) % steps.length);
       }
+      remaining -= 1;
+      if (remaining === 0 || now >= end) {
+        window.clearInterval(timer);
+        setPlayback("stopped");
+      }
     }, stepDuration);
-    const limit = window.setTimeout(() => {
-      window.clearInterval(timer);
-      setPlayback("stopped");
-    }, tourDuration);
-    return () => {
-      window.clearInterval(timer);
-      window.clearTimeout(limit);
-    };
+    return () => window.clearInterval(timer);
   }, [playing, steps.length]);
 
   const move = (delta: number) => {

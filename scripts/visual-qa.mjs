@@ -169,6 +169,33 @@ async function checkGutters(page, route) {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
 }
 
+async function checkTourLimit(page, playback) {
+  // Drive a fresh run without making the browser suite wait two minutes.
+  await page.evaluate(() => {
+    const interval = window.setInterval;
+    window.setInterval = (callback, delay, ...args) => {
+      if (delay !== 3000) return interval(callback, delay, ...args);
+      const id = interval(callback, delay, ...args);
+      window.setInterval = interval;
+      window.tickTour = callback;
+      return id;
+    };
+  });
+  await playback.click();
+  await page.waitForFunction(() => typeof window.tickTour === "function");
+  await page.evaluate(() => {
+    for (let tick = 1; tick < 40; tick++) window.tickTour();
+  });
+  await page.waitForSelector("#tour button.group:nth-child(4)[aria-current]");
+  assert.match(await playback.evaluate((button) => button.innerText), /^Stop/);
+  await page.evaluate(() => {
+    window.tickTour();
+    delete window.tickTour;
+  });
+  await page.waitForSelector("#tour button.group:nth-child(5)[aria-current]");
+  assert.match(await playback.evaluate((button) => button.innerText), /^Play/);
+}
+
 async function checkPhoneHover(page) {
   const widths = () =>
     page.$$eval('.phone:not([data-position="away"])', (phones) =>
@@ -782,6 +809,11 @@ try {
       if (!reduced) {
         await current(steps[1]);
         await playback.click();
+        if (route === "/") {
+          await page.click("#tour button.group");
+          await checkTourLimit(page, playback);
+          await page.click("#tour button.group:nth-child(2)");
+        }
         await page.click('#tour button[aria-label="Previous step"]');
         await current(steps[0]);
         await checkPhoneHover(page);
