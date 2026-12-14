@@ -6,6 +6,9 @@ import type { TourStep } from "@/config/app-tours";
 import { StepArrows } from "@/components/widgets/ride-stories";
 import { ArrowRightIcon } from "@/icons";
 
+const stepDuration = 3_000;
+const tourDuration = 120_000;
+
 type AppTourProps = {
   label: ReactNode;
   steps: TourStep[];
@@ -14,24 +17,61 @@ type AppTourProps = {
 
 export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
   const [active, setActive] = useState(0);
+  const [playback, setPlayback] = useState<"waiting" | "playing" | "stopped">(
+    "waiting",
+  );
+  const playing = playback === "playing";
   const stage = useRef<HTMLDivElement>(null);
+  const visible = useRef(false);
   useEffect(() => {
     const element = stage.current;
     if (!element || !("IntersectionObserver" in window)) return;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const stopForReducedMotion = () => {
+      if (motion.matches) setPlayback("stopped");
+    };
+    motion.addEventListener("change", stopForReducedMotion);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
+        visible.current = entry.intersectionRatio >= 0.25;
+        if (visible.current) {
           element.dataset.revealed = "true";
-          observer.disconnect();
+          setPlayback((current) =>
+            current === "waiting" && !motion.matches ? "playing" : current,
+          );
         }
       },
       { threshold: 0.25 },
     );
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", stopForReducedMotion);
+    };
   }, []);
-  const move = (delta: number) =>
+
+  useEffect(() => {
+    if (!playing) return;
+    const end = performance.now() + tourDuration;
+    let remaining = tourDuration / stepDuration;
+    const timer = window.setInterval(() => {
+      const now = performance.now();
+      if (visible.current && !document.hidden && now < end + stepDuration) {
+        setActive((current) => (current + 1) % steps.length);
+      }
+      remaining -= 1;
+      if (remaining === 0 || now >= end) {
+        window.clearInterval(timer);
+        setPlayback("stopped");
+      }
+    }, stepDuration);
+    return () => window.clearInterval(timer);
+  }, [playing, steps.length]);
+
+  const move = (delta: number) => {
+    setPlayback("stopped");
     setActive((current) => (current + delta + steps.length) % steps.length);
+  };
   const step = steps[active];
   const next = (active + 1) % steps.length;
   return (
@@ -51,21 +91,33 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
           </div>
         </div>
         <div className="grid items-center gap-6 py-8 md:grid-cols-2 lg:py-14">
-          <div aria-live="polite" aria-atomic="true">
-            <div key={step.screen} className="story-copy">
-              <h3 className="story-heading text-[var(--signal)]">
-                {step.heading}
-              </h3>
-              <p className="mt-5">{step.copy}</p>
+          <div>
+            <div aria-live={playing ? "off" : "polite"} aria-atomic="true">
+              <div key={step.screen} className="story-copy">
+                <h3 className="story-heading text-[var(--signal)]">
+                  {step.heading}
+                </h3>
+                <p className="mt-5">{step.copy}</p>
+              </div>
             </div>
-            <button
-              type="button"
-              className="tour-actions mt-6 inline-flex min-h-12 cursor-pointer items-center gap-4 rounded-full bg-[var(--signal)] px-6 font-bold text-slate-950 hover:bg-white md:mt-10"
-              onClick={() => move(1)}
-            >
-              {next === 0 ? "Start again" : "Next step"}{" "}
-              <ArrowRightIcon className="size-5" />
-            </button>
+            <div className="tour-actions mt-6 flex items-center gap-4 md:mt-10">
+              <button
+                type="button"
+                className="inline-flex min-h-12 cursor-pointer items-center gap-4 rounded-full bg-[var(--signal)] px-6 font-bold text-slate-950 hover:bg-white"
+                onClick={() => move(1)}
+              >
+                {next === 0 ? "Start again" : "Next step"}{" "}
+                <ArrowRightIcon className="size-5" />
+              </button>
+              <button
+                type="button"
+                className="min-h-11 min-w-11 cursor-pointer text-sm font-bold underline underline-offset-4"
+                onClick={() => setPlayback(playing ? "stopped" : "playing")}
+              >
+                {playing ? "Stop" : "Play"}
+                <span className="sr-only"> automatic walkthrough</span>
+              </button>
+            </div>
           </div>
           <div className="phone-stage" ref={stage}>
             {steps.map(({ screen, alt, tap }, index) => (
@@ -108,7 +160,10 @@ export const AppTour = ({ label, steps, audience = "rider" }: AppTourProps) => {
             <button
               key={screen}
               type="button"
-              onClick={() => setActive(index)}
+              onClick={() => {
+                setPlayback("stopped");
+                setActive(index);
+              }}
               aria-current={index === active ? "step" : undefined}
               className="group flex min-h-11 cursor-pointer flex-col items-center justify-center gap-1 py-1 text-xs font-bold hover:underline md:text-sm lg:flex-row lg:gap-3 lg:text-base"
             >

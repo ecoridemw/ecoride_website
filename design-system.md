@@ -426,12 +426,13 @@ Imagery should support clarity, route identity, and credibility. It must not ove
 - Media should always preserve layout stability.
 - Load the header logo and first campaign photo eagerly. Give the first photo high fetch priority and lazy-load later photos and product screens.
 - Keep the first heading and action available at first paint. Use Plus Jakarta Sans 800, a coral full stop and a contrast overlay. On mobile, position the subject above the copy.
+- On Home and Ride, support horizontal swipes and mouse drags. Keep the labelled progress bars keyboard accessible and leave vertical scrolling and pinch zoom available.
 
 ### 10.3 Product walkthroughs
 
 Use privacy-checked WebP captures with descriptive alt text. The current phone leads and the next phone sits behind it. On hover-capable fine pointers only, bring the hovered phone forward at 1.1×. Keep the other frame at its original scale. Avoid clipping at either end and preserve touch scrolling.
 
-Keep the tour title and arrow controls together. Omit the rule below the title and the fractional counter above the step. Keep the numbered selector strip, Next step and Start again. Use manual progression with polite announcements. Honor reduced motion and keep the first step and remaining instructions readable without scripts.
+Keep the tour title and arrow controls together. Omit the rule below the title and the fractional counter above the step. Keep the numbered selector strip, Next step and Start again. When a quarter of the phone stage enters view, advance the text, phones and selector together every three seconds for two minutes. Stop on manual navigation and offer Stop and Play controls. Use polite announcements only for manual changes. Default to manual progression for reduced motion and keep all instructions readable without scripts.
 
 See the [journey examples](design-changes.md) and [capture checks](docs/testing/website-layout.md).
 
