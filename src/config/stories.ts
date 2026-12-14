@@ -3,8 +3,8 @@ import type { Story } from "@/components/widgets/ride-stories";
 export const driverStory: Story = {
   photo: "driver",
   audience: "driver",
-  title: ["Time is money,", "drive and earn"],
-  text: "As a driver, you go online when you’re ready to drive and keep track of everything: your shifts, your trips, your earnings and more! all in the app.",
+  title: ["Your time,", "your money"],
+  text: "Keep track of everything: your shifts, your trips, your earnings and more! all in the app.",
   action: { label: "Learn about Driver Payments", href: "/drive/payments" },
 };
 export const corporateStory: Story = {

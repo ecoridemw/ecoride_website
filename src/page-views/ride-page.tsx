@@ -4,6 +4,8 @@ import { RideStories } from "@/components/widgets/ride-stories";
 import { riderSteps } from "@/config/app-tours";
 import { PublicLayout } from "@/layouts/public-layout";
 
+const tourAction = { label: "See how to book a ride", href: "#tour" };
+
 export const RidePage = () => (
   <PublicLayout pageKey="ride" tone="light" overlayHeader>
     <RideStories
@@ -11,20 +13,23 @@ export const RidePage = () => (
         {
           photo: "passenger",
           audience: "rider",
-          title: ["You choose how", "You move"],
-          text: "From a morning commute to a lift home, choose your ride and see the fare before you book.",
+          title: ["Wherever,", "whenever"],
+          text: "Where to? - Anywhere! Tap one button and you're already booking your ride.",
+          action: tourAction,
         },
         {
           photo: "booking",
           audience: "rider",
           title: ["Book for", "later"],
           text: "Set your route and choose a pickup time for a trip you have coming up.",
+          action: tourAction,
         },
         {
           photo: "journey",
           audience: "rider",
           title: ["Share the", "journey"],
           text: "Let people you trust follow your ride and see when you’re due to arrive.",
+          action: tourAction,
         },
       ]}
     />
